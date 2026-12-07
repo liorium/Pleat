@@ -37,7 +37,8 @@ function dateTimeFormat(options: Intl.DateTimeFormatOptions): Intl.DateTimeForma
   const key = `${locale}|${JSON.stringify(options)}`;
   let format = dateTimeFormats.get(key);
   if (!format) {
-    format = new Intl.DateTimeFormat(locale, options);
+    // Korejština: 24hodinový čas — „오후 08:35“ se do sloupce Datum (140 px) nevejde.
+    format = new Intl.DateTimeFormat(locale === "ko" ? "ko-u-hc-h23" : locale, options);
     dateTimeFormats.set(key, format);
   }
   return format;
