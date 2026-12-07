@@ -82,7 +82,7 @@ export const cs = {
   "update.available": "Verze {version} je k dispozici",
   "update.download": "Stáhnout",
   "update.dismiss": "Skrýt",
-  "toolbar.about": "O aplikaci Dirwise",
+  "toolbar.about": "O aplikaci Pleat",
 
   "motion.system": "Podle systému",
 

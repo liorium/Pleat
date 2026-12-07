@@ -87,7 +87,7 @@ export const ko = {
   "update.available": "새 버전 {version} 사용 가능",
   "update.download": "다운로드",
   "update.dismiss": "닫기",
-  "toolbar.about": "Dirwise 정보",
+  "toolbar.about": "Pleat 정보",
 
   "motion.system": "시스템 설정에 맞춤",
 

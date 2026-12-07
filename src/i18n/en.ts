@@ -85,7 +85,7 @@ export const en = {
   "update.available": "Version {version} is available",
   "update.download": "Download",
   "update.dismiss": "Dismiss",
-  "toolbar.about": "About Dirwise",
+  "toolbar.about": "About Pleat",
 
   "motion.system": "Match System",
 
