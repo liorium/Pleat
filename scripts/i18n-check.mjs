@@ -241,6 +241,18 @@ function checkDictionaries() {
     }
   }
 
+  // Korejština (ko.ts) smí být neúplná — chybějící klíč se zobrazí anglicky, proto jen upozornění.
+  const koEntries = readDictionary(join(I18N, "ko.ts"), "ko");
+  for (const [key, koValue] of koEntries) {
+    const enValue = enEntries.get(key);
+    if (enValue === undefined) problems.push(`src/i18n/ko.ts: neznámý klíč "${key}"`);
+    else if (placeholders(koValue) !== placeholders(enValue)) {
+      problems.push(`src/i18n/ko.ts "${key}": jiné parametry — ko {${placeholders(koValue)}}, en {${placeholders(enValue)}}`);
+    }
+  }
+  const untranslated = [...enEntries.keys()].filter((key) => !koEntries.has(key));
+  if (untranslated.length > 0) console.warn(`src/i18n/ko.ts: nepřeloženo (zobrazí se anglicky): ${untranslated.join(", ")}`);
+
   return csEntries.size;
 }
 
