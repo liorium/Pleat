@@ -93,6 +93,7 @@ export const en = {
   "language.system": "System",
   "language.english": "English",
   "language.czech": "Čeština",
+  "language.korean": "한국어",
   "motion.on": "On",
   "motion.off": "Off",
 
@@ -113,6 +114,7 @@ export const en = {
   "command.languageSystem": "Language: System",
   "command.languageEnglish": "Language: English",
   "command.languageCzech": "Language: Czech",
+  "command.languageKorean": "Language: Korean",
   "command.themeLight": "Appearance: Light",
   "command.themeDark": "Appearance: Dark",
   "command.themeSystem": "Appearance: System",

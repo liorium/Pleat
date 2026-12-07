@@ -34,6 +34,7 @@ export type CommandId =
   | "languageSystem"
   | "languageEnglish"
   | "languageCzech"
+  | "languageKorean"
   | "motionSystem"
   | "motionOn"
   | "motionOff"
@@ -151,6 +152,7 @@ const DEFINITIONS: Record<CommandId, CommandDefinition> = {
   languageSystem: { title: "command.languageSystem" },
   languageEnglish: { title: "command.languageEnglish" },
   languageCzech: { title: "command.languageCzech" },
+  languageKorean: { title: "command.languageKorean" },
   motionSystem: { title: "command.motionSystem" },
   motionOn: { title: "command.motionOn" },
   motionOff: { title: "command.motionOff" },

@@ -317,6 +317,7 @@ export function Toolbar({
         item("languageSystem", t("language.system")),
         item("languageEnglish", t("language.english")),
         item("languageCzech", t("language.czech")),
+        item("languageKorean", t("language.korean")),
       ],
     },
     { type: "separator" },

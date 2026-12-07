@@ -92,6 +92,7 @@ export const cs = {
   "language.system": "Podle systému",
   "language.english": "English",
   "language.czech": "Čeština",
+  "language.korean": "한국어",
   "motion.on": "Zapnuto",
   "motion.off": "Vypnuto",
 
@@ -112,6 +113,7 @@ export const cs = {
   "command.languageSystem": "Jazyk: podle systému",
   "command.languageEnglish": "Jazyk: angličtina",
   "command.languageCzech": "Jazyk: čeština",
+  "command.languageKorean": "Jazyk: korejština",
   "command.themeLight": "Vzhled: světlý",
   "command.themeDark": "Vzhled: tmavý",
   "command.themeSystem": "Vzhled: podle systému",

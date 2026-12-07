@@ -60,7 +60,7 @@ export const TRANSPARENCY_STRENGTHS: readonly TransparencyStrength[] = ["subtle"
 
 
 /** Jazyk UI: podle systému, nebo napevno (viz i18n/index.ts). */
-export type LanguagePreference = "system" | "en" | "cs";
+export type LanguagePreference = "system" | "en" | "cs" | "ko";
 
 /** Terminál pro „Otevřít v Terminálu": auto = Windows Terminal, jinak PowerShell. */
 /** `pwsh` = PowerShell 7, `powershell` = Windows PowerShell 5.1. */
@@ -375,7 +375,7 @@ export function init(): Promise<void> {
       motion: motion === "on" || motion === "off" ? motion : "system",
       extensionMode: extensionMode === "always" || extensionMode === "never" ? extensionMode : "windows",
       iconSize: ICON_VIEW_SIZES.find((size) => size === iconSize) ?? "medium",
-      language: language === "en" || language === "cs" ? language : "system",
+      language: language === "en" || language === "cs" || language === "ko" ? language : "system",
       // Bez klíče v souboru (verze do 1.3 ukládaly jen do localStorage)
       // platí zrcadlo — uživatel o zvolený tmavý režim nepřijde.
       theme: theme === "light" || theme === "dark" || theme === "system" ? theme : readThemeMirror(),

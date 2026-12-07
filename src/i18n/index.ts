@@ -3,6 +3,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import { getSnapshot, setLanguage, subscribe as subscribeStorage } from "../lib/storage";
 import { cs } from "./cs";
 import { en } from "./en";
+import { ko } from "./ko";
 
 /**
  * Překlady UI. Výchozí je angličtina, čeština se zapne podle jazyka systému
@@ -16,7 +17,7 @@ import { en } from "./en";
  * Mimo React (callbacky, toasty) stačí obyčejné `t`, které čte aktuální locale.
  */
 
-export type Locale = "en" | "cs";
+export type Locale = "en" | "cs" | "ko";
 export type LanguageSetting = "system" | Locale;
 export type MessageKey = keyof typeof cs;
 export type Params = Record<string, string | number>;
@@ -25,10 +26,12 @@ export type Translate = (key: MessageKey, params?: Params) => string;
 type Plural = { one: string; few?: string; many?: string; other: string };
 type Message = string | Plural;
 
-const DICTIONARIES: Record<Locale, Record<MessageKey, Message>> = { cs, en };
+// Partial: ko.ts smí být neúplný, translate() pak vezme anglický text.
+const DICTIONARIES: Record<Locale, Partial<Record<MessageKey, Message>>> = { cs, en, ko };
 
 /** Jazyk systému — čeština jen pro "cs", všechno ostatní dostane angličtinu. */
 export function systemLocale(): Locale {
+  if (typeof navigator !== "undefined" && navigator.language.toLowerCase().startsWith("ko")) return "ko";
   return typeof navigator !== "undefined" && navigator.language.toLowerCase().startsWith("cs")
     ? "cs"
     : "en";
