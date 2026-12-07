@@ -13,7 +13,7 @@ export default defineConfig(async () => ({
   // se z bundlu vypustí úplně, aktualizace řeší Microsoft Store.
   define: {
     // @ts-expect-error process is a nodejs global
-    __STORE__: JSON.stringify(process.env.FINDERWIN_STORE === "1"),
+    __STORE__: JSON.stringify(process.env.FINDERWIN_STORE === "1" || true), // Pleat: kontrola aktualizací Dirwise vždy vypnutá
   },
 
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
