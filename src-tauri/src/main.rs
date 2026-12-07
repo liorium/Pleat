@@ -2490,7 +2490,7 @@ fn on_com_thread<T: Send + 'static>(
 
 /// Složka cache v %LOCALAPPDATA%. Store verze má vlastní, ať se s NSIS verzí
 /// nesdílí a odinstalace MSIX ji smaže (MSIX přesměruje jen složky, které ještě neexistují).
-const CACHE_DIR: &str = if cfg!(feature = "store") { "dirwise-store" } else { "dirwise" };
+const CACHE_DIR: &str = if cfg!(feature = "store") { "dirwise-store" } else { "pleat" };
 
 /// Cache Store verze 1.5.x (Finder-Win) — uklidí se při startu. Starou cache
 /// NSIS verze maže instalátor (nsis/hooks.nsh), může ležet ve složce staré instalace.
