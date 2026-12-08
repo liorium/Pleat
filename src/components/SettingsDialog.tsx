@@ -3,20 +3,24 @@ import { useT } from "../i18n";
 import { addException, removeException, type SortChoice, type SortMode } from "../lib/sortMemory";
 import * as storage from "../lib/storage";
 import { readSortMemory, useSortMemory } from "../lib/useSortMemory";
+import { useStorage } from "../lib/useStorage";
 import type { ViewMode } from "../types";
 
 /**
- * Pleat: okno Nastavení (Ctrl+,). Zatím jen paměť řazení a zobrazení — režim
- * a výjimky. Ostatní volby zůstávají v menu Více.
+ * Pleat: okno Nastavení (Ctrl+,) — paměť řazení a zobrazení (režim a výjimky)
+ * a počáteční složka. Ostatní volby zůstávají v menu Více.
  */
 export function SettingsDialog({
   currentDir,
+  shownDir,
   currentSort,
   currentView,
   onClose,
 }: {
   /** Složka aktivního panelu; null = panel složku neukazuje (Koš, štítky, hledání). */
   currentDir: string | null;
+  /** Složka, kterou uživatel vidí (v column view aktivní sloupec) — pro počáteční složku. */
+  shownDir: string | null;
   /** Řazení a zobrazení, které je v té složce právě vidět — nová výjimka je převezme. */
   currentSort: SortChoice;
   currentView: ViewMode;
@@ -24,6 +28,7 @@ export function SettingsDialog({
 }) {
   const t = useT();
   const memory = useSortMemory();
+  const { startFolder } = useStorage();
   const perFolder = memory.mode === "folder";
   const exceptions = Object.entries(memory.exceptions);
   const currentKey = currentDir === null ? null : storage.pathKey(currentDir);
@@ -51,55 +56,85 @@ export function SettingsDialog({
         {t("settings.title")}
       </h2>
 
-      <fieldset className="flex flex-col gap-1.5 border-t border-line pt-3">
-        <legend className="float-left mb-1.5 w-full font-medium">{t("settings.sortMemory")}</legend>
-        <label className="flex items-center gap-2">
-          <input type="radio" name="fw-sort-mode" checked={!perFolder} onChange={() => setMode("all")} />
-          {t("settings.sortAll")}
-        </label>
-        <label className="flex items-center gap-2">
-          <input type="radio" name="fw-sort-mode" checked={perFolder} onChange={() => setMode("folder")} />
-          {t("settings.sortPerFolder")}
-        </label>
-      </fieldset>
+      {/* Okno smí mít jen 600 px na výšku — obsah se posouvá, nadpis a Zavřít zůstávají vidět. */}
+      <div className="-mx-1 flex max-h-[calc(100vh-160px)] flex-col gap-3 overflow-y-auto px-1">
+        <fieldset className="flex flex-col gap-1.5 border-t border-line pt-3">
+          <legend className="float-left mb-1.5 w-full font-medium">{t("settings.sortMemory")}</legend>
+          <label className="flex items-center gap-2">
+            <input type="radio" name="fw-sort-mode" checked={!perFolder} onChange={() => setMode("all")} />
+            {t("settings.sortAll")}
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="radio" name="fw-sort-mode" checked={perFolder} onChange={() => setMode("folder")} />
+            {t("settings.sortPerFolder")}
+          </label>
+        </fieldset>
 
-      <section aria-labelledby="fw-settings-exceptions" className="flex flex-col gap-1.5 border-t border-line pt-3">
-        <h3 id="fw-settings-exceptions" className="font-medium">
-          {t("settings.exceptions")}
-        </h3>
-        <p className="text-[12px] text-secondary">
-          {perFolder ? t("settings.exceptionsUnused") : t("settings.exceptionsHint")}
-        </p>
+        <section aria-labelledby="fw-settings-exceptions" className="flex flex-col gap-1.5 border-t border-line pt-3">
+          <h3 id="fw-settings-exceptions" className="font-medium">
+            {t("settings.exceptions")}
+          </h3>
+          <p className="text-[12px] text-secondary">
+            {perFolder ? t("settings.exceptionsUnused") : t("settings.exceptionsHint")}
+          </p>
 
-        <div className={`flex flex-col gap-1.5 ${perFolder ? "opacity-50" : ""}`}>
-          {exceptions.length === 0 ? (
-            <p className="py-1 text-[12px] text-secondary">{t("settings.noExceptions")}</p>
-          ) : (
-            <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto">
-              {exceptions.map(([key, path]) => (
-                <li key={key} className="flex items-center justify-between gap-3">
-                  <span className="min-w-0 text-[12px] break-all">{path}</span>
-                  <button
-                    type="button"
-                    disabled={perFolder}
-                    aria-label={t("settings.removeException", { path })}
-                    onClick={() => remove(key)}
-                    className="fw-button shrink-0"
-                  >
-                    {t("settings.remove")}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+          <div className={`flex flex-col gap-1.5 ${perFolder ? "opacity-50" : ""}`}>
+            {exceptions.length === 0 ? (
+              <p className="py-1 text-[12px] text-secondary">{t("settings.noExceptions")}</p>
+            ) : (
+              <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto">
+                {exceptions.map(([key, path]) => (
+                  <li key={key} className="flex items-center justify-between gap-3">
+                    <span className="min-w-0 text-[12px] break-all">{path}</span>
+                    <button
+                      type="button"
+                      disabled={perFolder}
+                      aria-label={t("settings.removeException", { path })}
+                      onClick={() => remove(key)}
+                      className="fw-button shrink-0"
+                    >
+                      {t("settings.remove")}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
 
-          <div>
-            <button type="button" disabled={!canAdd} onClick={add} className="fw-button">
-              {t("settings.addCurrent")}
+            <div>
+              <button type="button" disabled={!canAdd} onClick={add} className="fw-button">
+                {t("settings.addCurrent")}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="fw-settings-start" className="flex flex-col gap-1.5 border-t border-line pt-3">
+          <h3 id="fw-settings-start" className="font-medium">
+            {t("settings.startFolder")}
+          </h3>
+          <p className="text-[12px] text-secondary">{t("settings.startFolderHint")}</p>
+          <p className="text-[12px] break-all">{startFolder ?? t("settings.notSet")}</p>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={shownDir === null || shownDir === startFolder}
+              onClick={() => void storage.setStartFolder(shownDir)}
+              className="fw-button"
+            >
+              {t("settings.startFolderUseCurrent")}
+            </button>
+            <button
+              type="button"
+              disabled={startFolder === null}
+              aria-label={t("settings.startFolderClear")}
+              onClick={() => void storage.setStartFolder(null)}
+              className="fw-button"
+            >
+              {t("settings.clear")}
             </button>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </Dialog>
   );
 }

@@ -100,6 +100,12 @@ export const ko = {
   "settings.addCurrent": "현재 폴더 추가",
   "settings.remove": "삭제",
   "settings.removeException": "예외에서 삭제: {path}",
+  "settings.notSet": "지정 안 함",
+  "settings.clear": "해제",
+  "settings.startFolder": "시작 폴더",
+  "settings.startFolderHint": "앱을 켤 때 지난번에 열려 있던 탭 대신 이 폴더를 엽니다.",
+  "settings.startFolderUseCurrent": "현재 폴더로 지정",
+  "settings.startFolderClear": "시작 폴더 해제",
 
   "motion.system": "시스템 설정에 맞춤",
 

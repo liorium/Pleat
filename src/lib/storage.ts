@@ -45,6 +45,8 @@ const KEY_LEGACY_TRANSPARENCY_STYLE = "transparencyStyle";
 const KEY_LEGACY_TRANSPARENCY = "transparency";
 // Pleat: paměť řazení. Tady jen surová hodnota — tvar zná a čistí lib/sortMemory.ts.
 const KEY_SORT_MEMORY = "sortMemory";
+// Pleat: složka, ve které se aplikace otevře.
+const KEY_START_FOLDER = "startFolder";
 
 /** Animace: podle systému (omezit animace ve Windows), vždy, nebo nikdy. */
 export type MotionPreference = "system" | "on" | "off";
@@ -117,6 +119,7 @@ export type Snapshot = {
   transparencyStrength: TransparencyStrength;
   /** Pleat: paměť řazení tak, jak je v souboru; čte se přes sanitizeSortMemory(). */
   sortMemory: unknown;
+  startFolder: string | null;
 };
 
 const EMPTY: Snapshot = {
@@ -140,6 +143,7 @@ const EMPTY: Snapshot = {
   windowTransparency: false,
   transparencyStrength: "medium",
   sortMemory: null,
+  startFolder: null,
 };
 
 export const SPLIT_RATIO_MIN = 0.25;
@@ -352,6 +356,7 @@ export function init(): Promise<void> {
       extensionMode,
       iconSize,
       sortMemory,
+      startFolder,
     ] = await Promise.all([
       store.get<unknown>(KEY_FAVORITES),
       store.get<unknown>(KEY_RECENTS),
@@ -371,6 +376,7 @@ export function init(): Promise<void> {
       store.get<unknown>(KEY_EXTENSIONS),
       store.get<unknown>(KEY_ICON_SIZE),
       store.get<unknown>(KEY_SORT_MEMORY),
+      store.get<unknown>(KEY_START_FOLDER),
     ]);
 
     commit({
@@ -394,6 +400,7 @@ export function init(): Promise<void> {
       windowTransparency: windowTransparency === true,
       transparencyStrength: TRANSPARENCY_STRENGTHS.find((s) => s === transparencyStrength) ?? "medium",
       sortMemory: sortMemory ?? null,
+      startFolder: typeof startFolder === "string" && startFolder !== "" ? startFolder : null,
     });
     // Zrcadlo pro první render drží krok se souborem (i po smazání dat WebView2).
     writeThemeMirror(cache.theme);
@@ -508,6 +515,12 @@ export async function setSavedTabs(value: SavedTabs): Promise<void> {
 export async function setSortMemory(value: unknown): Promise<void> {
   commit({ sortMemory: value });
   await persist(KEY_SORT_MEMORY, value);
+}
+
+/** Pleat: složka, ve které se aplikace otevře; null = jako dřív (záložky / první oblíbená). */
+export async function setStartFolder(value: string | null): Promise<void> {
+  commit({ startFolder: value });
+  await persist(KEY_START_FOLDER, value);
 }
 
 /* ---------------------------- paleta příkazů --------------------------------- */

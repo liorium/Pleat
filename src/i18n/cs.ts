@@ -95,6 +95,12 @@ export const cs = {
   "settings.addCurrent": "Přidat aktuální složku",
   "settings.remove": "Odebrat",
   "settings.removeException": "Odebrat {path} z výjimek",
+  "settings.notSet": "Nenastaveno",
+  "settings.clear": "Zrušit",
+  "settings.startFolder": "Počáteční složka",
+  "settings.startFolderHint": "Po spuštění se otevře tato složka místo záložek z minulého spuštění.",
+  "settings.startFolderUseCurrent": "Použít aktuální složku",
+  "settings.startFolderClear": "Zrušit počáteční složku",
 
   "motion.system": "Podle systému",
 

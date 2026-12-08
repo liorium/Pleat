@@ -856,12 +856,35 @@ export default function App() {
       return { items: cleaned.filter((item) => item !== null), active: cleaned[active] ?? null };
     });
 
-    void Promise.all([favorites.catch(() => [] as FavoriteSection[]), savedTabs.catch(() => null)]).then(
-      ([result, saved]) => {
+    // Pleat: počáteční složka z Nastavení má přednost před uloženými záložkami.
+    // Nedostupná (odpojený disk) se přeskočí a nastavení zůstane.
+    const startFolder = storage.init().then(() => {
+      const path = storage.getSnapshot().startFolder;
+      if (path === null) return null;
+      return Promise.race([
+        invoke("can_list_dir", { path }).then(
+          () => path,
+          () => null,
+        ),
+        new Promise<string>((resolve) => window.setTimeout(() => resolve(path), 1500)),
+      ]);
+    });
+
+    void Promise.all([
+      favorites.catch(() => [] as FavoriteSection[]),
+      savedTabs.catch(() => null),
+      startFolder.catch(() => null),
+    ]).then(
+      ([result, saved, start]) => {
         tabsLoaded.current = true;
         // Výčet disků umí trvat sekundy (odpojený síťový disk). Kdo mezitím
         // sám někam došel (Ctrl+L, klik), toho to nesmí hodit zpátky.
         if (navCurrentRef.current !== null) return;
+
+        if (start !== null) {
+          dispatch({ type: "go", path: start });
+          return;
+        }
 
         if (saved && saved.items.length > 0) {
           const restored = saved.items.map((item): Tab => {
@@ -3529,6 +3552,8 @@ export default function App() {
         <SettingsDialog
           // Paměť řazení jde podle nav.current (v column view kořen sloupců).
           currentDir={overlayMode ? null : nav.current}
+          // Počáteční složka bere to, co uživatel vidí (v column view aktivní sloupec).
+          shownDir={overlayMode ? null : currentDir}
           currentSort={{ key: sortKey, direction: sortDirection }}
           currentView={viewMode}
           onClose={() => setSettingsOpen(false)}

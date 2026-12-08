@@ -98,6 +98,12 @@ export const en = {
   "settings.addCurrent": "Add Current Folder",
   "settings.remove": "Remove",
   "settings.removeException": "Remove {path} from exceptions",
+  "settings.notSet": "Not set",
+  "settings.clear": "Clear",
+  "settings.startFolder": "Start Folder",
+  "settings.startFolderHint": "Opens this folder at launch instead of the tabs from last time.",
+  "settings.startFolderUseCurrent": "Use Current Folder",
+  "settings.startFolderClear": "Clear start folder",
 
   "motion.system": "Match System",
 
