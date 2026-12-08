@@ -5,6 +5,7 @@ import DOMPurify from "dompurify";
 import { marked } from "marked";
 import { Music, X } from "lucide-react";
 
+import { HwpPreview } from "./HwpPreview";
 import { SmallEntryIcon, fileVisual } from "./icons";
 import { invoke } from "../fileops";
 import { formatSize, kindLabel, previewKind, type PreviewKind } from "../format";
@@ -247,6 +248,17 @@ function PreviewBody({ entry, state }: { entry: FileEntry; state: TextState }) {
 
     case "text":
       return <TextPreview entry={entry} state={state} />;
+
+    case "hwp":
+      return (
+        <HwpPreview
+          key={entry.path}
+          entry={entry}
+          name={names.entry(entry)}
+          loading={<Centered><p className="text-[13px] text-secondary">{t("common.loading")}</p></Centered>}
+          fallback={(message) => <Unsupported entry={entry} message={t(message)} />}
+        />
+      );
 
     default:
       return <Unsupported entry={entry} message={t("quicklook.unavailable")} />;

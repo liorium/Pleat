@@ -19,7 +19,7 @@ export type FileGroup =
   | "app"
   | "other";
 
-export type PreviewKind = "image" | "pdf" | "markdown" | "text" | "video" | "audio" | "other";
+export type PreviewKind = "image" | "pdf" | "markdown" | "text" | "video" | "audio" | "hwp" | "other";
 
 /**
  * `kind` je klíč do slovníku (sloupec Druh), `format` parametr {format}
@@ -57,6 +57,8 @@ const TYPES: Record<string, FileType> = {
   csv: type("kind.csv", "text", "text"),
   ppt: type(["kind.presentation", "PowerPoint"], "document"),
   pptx: type(["kind.presentation", "PowerPoint"], "document"),
+  hwp: type(["kind.formatDocument", "HWP"], "document", "hwp"),
+  hwpx: type(["kind.formatDocument", "HWPX"], "document", "hwp"),
 
   // obrázky — náhled jen formátů, které webview umí vykreslit
   jpg: type(["kind.image", "JPEG"], "image", "image"),
