@@ -4,11 +4,12 @@ import { listen } from "@tauri-apps/api/event";
 import { useBrowserState, type TabSnapshot } from "./browser";
 import { useColumns } from "./columns";
 import { invoke, parentPath } from "./fileops";
-import { sortEntries, type SortKey } from "./format";
+import { sortEntries, type SortDirection, type SortKey } from "./format";
 import { errorText, useLocale } from "./i18n";
 import { motionMs } from "./lib/motion";
 import { useRubberBand } from "./lib/rubberBand";
 import * as storage from "./lib/storage";
+import { rememberSort, rememberView, rememberedView, useRememberedSort, useRememberedView } from "./lib/useSortMemory";
 import type { ViewHandle } from "./lib/viewHandle";
 import type { NavDirection } from "./navigation";
 import type { FileEntry, SelectMods, ViewMode } from "./types";
@@ -92,11 +93,11 @@ export function usePanel({ slot, showHidden, setNotice }: PanelOptions) {
   const {
     nav,
     dispatch,
-    viewMode,
+    viewMode: tabViewMode,
     setViewMode,
-    sortKey,
+    sortKey: tabSortKey,
     setSortKey,
-    sortDirection,
+    sortDirection: tabSortDirection,
     setSortDirection,
     query,
     setQuery,
@@ -111,6 +112,20 @@ export function usePanel({ slot, showHidden, setNotice }: PanelOptions) {
     selection,
     setSelection,
   } = browser;
+
+  // Pleat: řazení určuje paměť řazení (lib/sortMemory.ts) podle složky; stav
+  // záložky platí jen v panelu bez složky. Zapisuje se jen při ruční změně —
+  // přepnutí záložky ani obnova snímku paměť nepřepisují.
+  const remembered = useRememberedSort(nav.current);
+  const sortKey = remembered?.key ?? tabSortKey;
+  const sortDirection = remembered?.direction ?? tabSortDirection;
+  const chooseSort = (key: SortKey, direction: SortDirection) => {
+    setSortKey(key);
+    setSortDirection(direction);
+    if (nav.current !== null) rememberSort(nav.current, { key, direction });
+  };
+  // Zobrazení (ikony / seznam / sloupce) se řídí stejnou pamětí; zapisuje ho changeViewMode.
+  const viewMode = useRememberedView(nav.current) ?? tabViewMode;
 
   /** Výběr a posun záložky, na kterou se přepnulo — nastaví se, až dorazí
    *  výpis její složky (dřív by ho srovnání s výpisem zahodilo). */
@@ -729,6 +744,9 @@ export function usePanel({ slot, showHidden, setNotice }: PanelOptions) {
   /** Nahraje snímek záložky do živého stavu. Složka se vždy načte znovu —
    *  neaktivní záložka nic nehlídala, mezitím se v ní mohlo cokoli změnit. */
   const applySnapshot = (snapshot: TabSnapshot) => {
+    // Pleat: zobrazení složky určuje paměť, ne snímek — jinak by se sloupce
+    // obnovovaly pro záložku, která se ukáže jako seznam.
+    if (snapshot.nav.current !== null) snapshot = { ...snapshot, viewMode: rememberedView(snapshot.nav.current) };
     keepQueryOnNav.current = snapshot.nav.current !== nav.current;
     tabRestore.current =
       snapshot.viewMode === "column"
@@ -805,11 +823,14 @@ export function usePanel({ slot, showHidden, setNotice }: PanelOptions) {
       const scroller = scrollRef.current;
       if (scroller && ghostHost.current) spawnViewGhost(scroller, ghostHost.current);
 
+      // Pleat: zobrazení se zapisuje složce, ve které panel po přepnutí skončí.
+      let folder = nav.current;
       if (viewMode === "column") {
         // Ze sloupců do složky zaměřeného sloupce s jeho výběrem; bez výběru
         // do nejhlubšího sloupce, jako dřív.
         const column = columnsApi.columns[columnsApi.focusedIndex];
         const target = column?.selectedPath ? column.path : columnsApi.activePath;
+        if (target !== null) folder = target;
         if (target !== null && target !== nav.current) navigate(target);
         if (column?.selectedPath) requestSelect(column.path, column.selectedPath);
       } else if (mode === "column" && active !== null && nav.current !== null) {
@@ -817,6 +838,7 @@ export function usePanel({ slot, showHidden, setNotice }: PanelOptions) {
       }
 
       setViewMode(mode);
+      if (folder !== null) rememberView(folder, mode);
     },
     [viewMode, columnsApi, nav.current, navigate, requestSelect, active],
   );
@@ -828,14 +850,9 @@ export function usePanel({ slot, showHidden, setNotice }: PanelOptions) {
     if (viewMode !== "column" && activeRef.current) scrollToPath(activeRef.current.path);
   }, [viewMode, scrollToPath]);
 
-  const sortBy = useCallback((key: SortKey) => {
-    setSortKey((currentKey) => {
-      setSortDirection((currentDirection) =>
-        currentKey === key ? (currentDirection === "asc" ? "desc" : "asc") : "asc",
-      );
-      return key;
-    });
-  }, []);
+  const sortBy = (key: SortKey) => {
+    chooseSort(key, sortKey === key ? (sortDirection === "asc" ? "desc" : "asc") : "asc");
+  };
 
   navDirectionRef.current = nav.direction;
 
@@ -851,9 +868,9 @@ export function usePanel({ slot, showHidden, setNotice }: PanelOptions) {
     viewMode,
     setViewMode,
     sortKey,
-    setSortKey,
+    setSortKey: (key: SortKey) => chooseSort(key, sortDirection),
     sortDirection,
-    setSortDirection,
+    setSortDirection: (direction: SortDirection) => chooseSort(sortKey, direction),
     query,
     setQuery,
     tagFilter,
