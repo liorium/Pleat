@@ -106,6 +106,13 @@ export const ko = {
   "settings.startFolderHint": "앱을 켤 때 지난번에 열려 있던 탭 대신 이 폴더를 엽니다.",
   "settings.startFolderUseCurrent": "현재 폴더로 지정",
   "settings.startFolderClear": "시작 폴더 해제",
+  "settings.hotkey": "창 숨기기 단축키",
+  "settings.hotkeyHint": "다른 프로그램을 쓰는 중에도 동작합니다. 창을 숨기고, 같은 단축키로 다시 보여 줍니다.",
+  "settings.hotkeyRecord": "단축키 지정",
+  "settings.hotkeyRecording": "단축키를 누르세요…",
+  "settings.hotkeyClear": "창 숨기기 단축키 해제",
+  "settings.hotkeyNeedsModifier": "Ctrl, Alt, Win 중 하나를 함께 눌러야 합니다.",
+  "settings.hotkeyTaken": "이 단축키는 등록할 수 없습니다. 다른 프로그램이 이미 사용하고 있을 수 있습니다.",
 
   "motion.system": "시스템 설정에 맞춤",
 

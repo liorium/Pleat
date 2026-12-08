@@ -101,6 +101,13 @@ export const cs = {
   "settings.startFolderHint": "Po spuštění se otevře tato složka místo záložek z minulého spuštění.",
   "settings.startFolderUseCurrent": "Použít aktuální složku",
   "settings.startFolderClear": "Zrušit počáteční složku",
+  "settings.hotkey": "Zkratka pro schování okna",
+  "settings.hotkeyHint": "Funguje v celém systému: okno schová a stejnou zkratkou ho zase ukáže.",
+  "settings.hotkeyRecord": "Nastavit zkratku",
+  "settings.hotkeyRecording": "Stiskněte zkratku…",
+  "settings.hotkeyClear": "Zrušit zkratku pro schování okna",
+  "settings.hotkeyNeedsModifier": "Zkratka musí obsahovat Ctrl, Alt nebo Win.",
+  "settings.hotkeyTaken": "Tuto zkratku nejde zaregistrovat. Nejspíš ji používá jiný program.",
 
   "motion.system": "Podle systému",
 

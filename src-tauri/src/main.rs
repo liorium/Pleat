@@ -13,6 +13,7 @@ mod clipboard;
 mod extensions;
 mod external_drop;
 mod fileop;
+mod hotkey;
 mod native_drag;
 mod recycle;
 mod shellnew;
@@ -2985,6 +2986,7 @@ fn main() {
                 apply_rounded_corners(&window);
                 external_drop::install(&window);
                 snap::install(&window);
+                hotkey::install(&window);
                 std::thread::spawn(move || {
                     std::thread::sleep(SHOW_FALLBACK);
                     show_main_window(&window);
@@ -3015,6 +3017,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             app_ready,
+            hotkey::set_window_hotkey,
             list_dir,
             list_dir_stream,
             can_list_dir,

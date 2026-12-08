@@ -101,6 +101,7 @@ import { refreshExplorerExtensions, useDisplayNames } from "./lib/extensions";
 import { applyMotion, motionEnabled, motionMs, smoothIfAllowed } from "./lib/motion";
 import * as storage from "./lib/storage";
 import type { TransparencyStrength } from "./lib/storage";
+import { registerSavedWindowHotkey } from "./lib/windowHotkeyStore";
 import { TAG_COLORS, TAG_HEX, tagLabel } from "./lib/tags";
 import { useStableCallback } from "./lib/rowDnd";
 import { usePanel, type Panel } from "./panel";
@@ -859,6 +860,7 @@ export default function App() {
     // Pleat: počáteční složka z Nastavení má přednost před uloženými záložkami.
     // Nedostupná (odpojený disk) se přeskočí a nastavení zůstane.
     const startFolder = storage.init().then(() => {
+      void registerSavedWindowHotkey();
       const path = storage.getSnapshot().startFolder;
       if (path === null) return null;
       return Promise.race([

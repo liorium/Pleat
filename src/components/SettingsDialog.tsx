@@ -1,14 +1,18 @@
+import { useState, type KeyboardEvent } from "react";
+
 import { Dialog } from "./Dialog";
 import { useT } from "../i18n";
 import { addException, removeException, type SortChoice, type SortMode } from "../lib/sortMemory";
 import * as storage from "../lib/storage";
 import { readSortMemory, useSortMemory } from "../lib/useSortMemory";
 import { useStorage } from "../lib/useStorage";
+import { hotkeyFromEvent, type WindowHotkey } from "../lib/windowHotkey";
+import { chooseWindowHotkey, readWindowHotkey, windowHotkeyActive } from "../lib/windowHotkeyStore";
 import type { ViewMode } from "../types";
 
 /**
- * Pleat: okno Nastavení (Ctrl+,) — paměť řazení a zobrazení (režim a výjimky)
- * a počáteční složka. Ostatní volby zůstávají v menu Více.
+ * Pleat: okno Nastavení (Ctrl+,) — paměť řazení a zobrazení (režim a výjimky),
+ * počáteční složka a zkratka pro schování okna. Ostatní volby zůstávají v menu Více.
  */
 export function SettingsDialog({
   currentDir,
@@ -28,7 +32,25 @@ export function SettingsDialog({
 }) {
   const t = useT();
   const memory = useSortMemory();
-  const { startFolder } = useStorage();
+  const { startFolder, windowHotkey } = useStorage();
+  const hotkey = readWindowHotkey(windowHotkey);
+  const [recording, setRecording] = useState(false);
+  const [hotkeyError, setHotkeyError] = useState<"modifier" | "taken" | null>(null);
+
+  const applyHotkey = async (next: WindowHotkey | null) => {
+    setRecording(false);
+    setHotkeyError((await chooseWindowHotkey(next)) ? null : "taken");
+  };
+  // Podle event.code — při korejském IME hlásí key „Process".
+  const recordHotkey = (event: KeyboardEvent) => {
+    // Tab smí odejít (blur záznam zruší), Esc zavírá okno ve sdíleném Dialogu.
+    if (!recording || event.key === "Tab") return;
+    event.preventDefault();
+    const next = hotkeyFromEvent(event);
+    if (next === null) return; // samotný modifikátor nebo nepodporovaná klávesa
+    if (next === "modifier") setHotkeyError("modifier");
+    else void applyHotkey(next);
+  };
   const perFolder = memory.mode === "folder";
   const exceptions = Object.entries(memory.exceptions);
   const currentKey = currentDir === null ? null : storage.pathKey(currentDir);
@@ -133,6 +155,45 @@ export function SettingsDialog({
               {t("settings.clear")}
             </button>
           </div>
+        </section>
+
+        <section aria-labelledby="fw-settings-hotkey" className="flex flex-col gap-1.5 border-t border-line pt-3">
+          <h3 id="fw-settings-hotkey" className="font-medium">
+            {t("settings.hotkey")}
+          </h3>
+          <p className="text-[12px] text-secondary">{t("settings.hotkeyHint")}</p>
+          <p className="text-[12px]">{hotkey?.label ?? t("settings.notSet")}</p>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              aria-pressed={recording}
+              onClick={() => {
+                setHotkeyError(null);
+                setRecording(!recording);
+              }}
+              onKeyDown={recordHotkey}
+              onBlur={() => setRecording(false)}
+              className="fw-button"
+            >
+              {recording ? t("settings.hotkeyRecording") : t("settings.hotkeyRecord")}
+            </button>
+            <button
+              type="button"
+              disabled={hotkey === null}
+              aria-label={t("settings.hotkeyClear")}
+              onClick={() => void applyHotkey(null)}
+              className="fw-button"
+            >
+              {t("settings.clear")}
+            </button>
+          </div>
+          <p role="status" className="min-h-[1lh] text-[12px] text-secondary">
+            {hotkeyError === "modifier"
+              ? t("settings.hotkeyNeedsModifier")
+              : hotkeyError === "taken" || (hotkey !== null && !windowHotkeyActive())
+                ? t("settings.hotkeyTaken")
+                : ""}
+          </p>
         </section>
       </div>
     </Dialog>

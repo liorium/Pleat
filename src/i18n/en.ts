@@ -104,6 +104,13 @@ export const en = {
   "settings.startFolderHint": "Opens this folder at launch instead of the tabs from last time.",
   "settings.startFolderUseCurrent": "Use Current Folder",
   "settings.startFolderClear": "Clear start folder",
+  "settings.hotkey": "Hide Window Shortcut",
+  "settings.hotkeyHint": "Works system-wide: hides the window, and the same shortcut shows it again.",
+  "settings.hotkeyRecord": "Set Shortcut",
+  "settings.hotkeyRecording": "Press a shortcut…",
+  "settings.hotkeyClear": "Clear hide window shortcut",
+  "settings.hotkeyNeedsModifier": "The shortcut must include Ctrl, Alt, or Win.",
+  "settings.hotkeyTaken": "This shortcut can't be registered. Another program is probably using it.",
 
   "motion.system": "Match System",
 

@@ -45,8 +45,10 @@ const KEY_LEGACY_TRANSPARENCY_STYLE = "transparencyStyle";
 const KEY_LEGACY_TRANSPARENCY = "transparency";
 // Pleat: paměť řazení. Tady jen surová hodnota — tvar zná a čistí lib/sortMemory.ts.
 const KEY_SORT_MEMORY = "sortMemory";
-// Pleat: složka, ve které se aplikace otevře.
+// Pleat: složka, ve které se aplikace otevře, a globální zkratka pro schování okna
+// (surová hodnota — tvar zná lib/windowHotkey.ts).
 const KEY_START_FOLDER = "startFolder";
+const KEY_WINDOW_HOTKEY = "windowHotkey";
 
 /** Animace: podle systému (omezit animace ve Windows), vždy, nebo nikdy. */
 export type MotionPreference = "system" | "on" | "off";
@@ -120,6 +122,7 @@ export type Snapshot = {
   /** Pleat: paměť řazení tak, jak je v souboru; čte se přes sanitizeSortMemory(). */
   sortMemory: unknown;
   startFolder: string | null;
+  windowHotkey: unknown;
 };
 
 const EMPTY: Snapshot = {
@@ -144,6 +147,7 @@ const EMPTY: Snapshot = {
   transparencyStrength: "medium",
   sortMemory: null,
   startFolder: null,
+  windowHotkey: null,
 };
 
 export const SPLIT_RATIO_MIN = 0.25;
@@ -357,6 +361,7 @@ export function init(): Promise<void> {
       iconSize,
       sortMemory,
       startFolder,
+      windowHotkey,
     ] = await Promise.all([
       store.get<unknown>(KEY_FAVORITES),
       store.get<unknown>(KEY_RECENTS),
@@ -377,6 +382,7 @@ export function init(): Promise<void> {
       store.get<unknown>(KEY_ICON_SIZE),
       store.get<unknown>(KEY_SORT_MEMORY),
       store.get<unknown>(KEY_START_FOLDER),
+      store.get<unknown>(KEY_WINDOW_HOTKEY),
     ]);
 
     commit({
@@ -401,6 +407,7 @@ export function init(): Promise<void> {
       transparencyStrength: TRANSPARENCY_STRENGTHS.find((s) => s === transparencyStrength) ?? "medium",
       sortMemory: sortMemory ?? null,
       startFolder: typeof startFolder === "string" && startFolder !== "" ? startFolder : null,
+      windowHotkey: windowHotkey ?? null,
     });
     // Zrcadlo pro první render drží krok se souborem (i po smazání dat WebView2).
     writeThemeMirror(cache.theme);
@@ -521,6 +528,12 @@ export async function setSortMemory(value: unknown): Promise<void> {
 export async function setStartFolder(value: string | null): Promise<void> {
   commit({ startFolder: value });
   await persist(KEY_START_FOLDER, value);
+}
+
+/** Pleat: globální zkratka pro schování okna (tvar viz lib/windowHotkey.ts); null = výchozí, false = zrušená. */
+export async function setWindowHotkey(value: unknown): Promise<void> {
+  commit({ windowHotkey: value });
+  await persist(KEY_WINDOW_HOTKEY, value);
 }
 
 /* ---------------------------- paleta příkazů --------------------------------- */
