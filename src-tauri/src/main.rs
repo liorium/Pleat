@@ -2863,6 +2863,40 @@ fn read_text_file(path: String, max_bytes: u64) -> CmdResult<TextPreview> {
     Ok(TextPreview { text, truncated })
 }
 
+/// Strop pro náhled dokumentů; větší soubor se nečte vůbec (půlka dokumentu je k ničemu).
+const MAX_DOCUMENT_BYTES: u64 = 50 * 1024 * 1024;
+/// Jen tyhle přípony smí frontend číst jako surové bajty.
+const DOCUMENT_EXTENSIONS: [&str; 2] = ["hwp", "hwpx"];
+
+fn read_document_bytes(path: &str, limit: u64) -> CmdResult<Vec<u8>> {
+    use std::io::Read;
+
+    let refused =|| AppError::at(path, AppError::new("error.notAccessible"));
+    let extension = std::path::Path::new(path).extension().map(|ext| ext.to_string_lossy().to_ascii_lowercase());
+    if !extension.is_some_and(|ext| DOCUMENT_EXTENSIONS.contains(&ext.as_str())) {
+        return Err(refused());
+    }
+    let failed = |err: std::io::Error| AppError::at(path, describe_io(&err));
+    let file = fs::File::open(path).map_err(failed)?;
+    let size = file.metadata().map_err(failed)?.len();
+    if size > limit {
+        return Err(refused());
+    }
+    // Strop platí i pro to, co se opravdu přečte — soubor mohl po kontrole velikosti narůst.
+    let mut bytes = Vec::with_capacity(size as usize);
+    file.take(limit.saturating_add(1)).read_to_end(&mut bytes).map_err(failed)?;
+    if bytes.len() as u64 > limit {
+        return Err(refused());
+    }
+    Ok(bytes)
+}
+
+/// Celý dokument pro náhled jako surové bajty (frontend dostane ArrayBuffer).
+#[tauri::command(async)]
+fn read_file_bytes(path: String, max_bytes: u64) -> CmdResult<tauri::ipc::Response> {
+    read_document_bytes(&path, max_bytes.min(MAX_DOCUMENT_BYTES)).map(tauri::ipc::Response::new)
+}
+
 /// Volné místo na disku, na kterém leží `path` (bajty dostupné tomuhle uživateli).
 #[cfg(windows)]
 #[tauri::command(async)]
@@ -3026,6 +3060,7 @@ fn main() {
             open_release_page,
             get_disk_free_space,
             read_text_file,
+            read_file_bytes,
             rename_path,
             fileop::delete_paths,
             fileop::transfer_elevated,
@@ -3162,5 +3197,56 @@ mod trash_tests {
         super::restore_from_trash(vec![path.to_string_lossy().to_string()], since).unwrap();
         assert!(path.exists());
         std::fs::remove_file(&path).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod document_bytes_tests {
+    use super::*;
+
+    fn temp(name: &str, bytes: &[u8]) -> String {
+        let path = std::env::temp_dir().join(format!("pleat-doc-{}-{name}", std::process::id()));
+        fs::write(&path, bytes).unwrap();
+        path.to_string_lossy().into_owned()
+    }
+
+    #[test]
+    fn reads_hwp_and_hwpx_regardless_of_case() {
+        for name in ["a.hwp", "b.HWPX"] {
+            let path = temp(name, b"abc");
+            assert_eq!(read_document_bytes(&path, 10).unwrap(), b"abc");
+            fs::remove_file(&path).unwrap();
+        }
+    }
+
+    #[test]
+    fn rejects_other_extensions() {
+        let path = temp("c.txt", b"abc");
+        assert!(read_document_bytes(&path, 10).is_err());
+        fs::remove_file(&path).unwrap();
+    }
+
+    #[test]
+    fn rejects_files_over_the_limit() {
+        let path = temp("d.hwp", b"abcdefghijk");
+        assert!(read_document_bytes(&path, 10).is_err());
+        assert_eq!(read_document_bytes(&path, 11).unwrap().len(), 11);
+        fs::remove_file(&path).unwrap();
+    }
+
+    #[test]
+    fn missing_file_is_an_error() {
+        assert!(read_document_bytes(r"C:\pleat-missing\x.hwp", 10).is_err());
+    }
+
+    #[test]
+    fn command_caps_the_requested_limit() {
+        // Soubor o bajt nad stropem: frontend si vyšší limit vyžádat nesmí.
+        let path = temp("e.hwp", b"");
+        let file = fs::File::options().write(true).open(&path).unwrap();
+        file.set_len(MAX_DOCUMENT_BYTES + 1).unwrap();
+        drop(file);
+        assert!(read_file_bytes(path.clone(), u64::MAX).is_err());
+        fs::remove_file(&path).unwrap();
     }
 }
