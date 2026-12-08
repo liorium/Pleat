@@ -77,6 +77,7 @@ export type CommandId =
   | "copyPath"
   | "openTerminal"
   | "checkUpdates"
+  | "settings"
   | "about";
 
 /**
@@ -216,6 +217,8 @@ const DEFINITIONS: Record<CommandId, CommandDefinition> = {
   openTerminal: { title: "menu.openInTerminal", scope: "overlay" },
   // Ve Store buildu se nenabízí (ani v menu Více, viz Toolbar).
   checkUpdates: { title: "toolbar.checkUpdates", palette: !__STORE__ },
+  // Pleat: okno Nastavení. Podle fyzické klávesy — čárka je na české klávesnici jinde.
+  settings: { title: "settings.title", shortcut: "Ctrl+,", keys: [{ code: "Comma", ctrl: true }], scope: "global" },
   about: { title: "toolbar.about" },
 };
 

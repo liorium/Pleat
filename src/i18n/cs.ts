@@ -84,6 +84,18 @@ export const cs = {
   "update.dismiss": "Skrýt",
   "toolbar.about": "O aplikaci Pleat",
 
+  "settings.title": "Nastavení",
+  "settings.sortMemory": "Pamatovat řazení a zobrazení",
+  "settings.sortAll": "Stejné řazení a zobrazení ve všech složkách",
+  "settings.sortPerFolder": "Pro každou složku zvlášť",
+  "settings.exceptions": "Výjimky",
+  "settings.exceptionsHint": "Každá z těchto složek si pamatuje vlastní řazení a zobrazení.",
+  "settings.exceptionsUnused": "Nepoužívá se, dokud si vlastní řazení a zobrazení pamatuje každá složka.",
+  "settings.noExceptions": "Zatím žádné výjimky.",
+  "settings.addCurrent": "Přidat aktuální složku",
+  "settings.remove": "Odebrat",
+  "settings.removeException": "Odebrat {path} z výjimek",
+
   "motion.system": "Podle systému",
 
   /* Přepínač jazyka: nadpis je dvojjazyčný a jazyky se jmenují samy sebou,

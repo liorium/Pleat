@@ -87,6 +87,18 @@ export const en = {
   "update.dismiss": "Dismiss",
   "toolbar.about": "About Pleat",
 
+  "settings.title": "Settings",
+  "settings.sortMemory": "Remember Sort Order and View",
+  "settings.sortAll": "Same sort order and view in all folders",
+  "settings.sortPerFolder": "Separately for each folder",
+  "settings.exceptions": "Exception Folders",
+  "settings.exceptionsHint": "Each of these folders keeps its own sort order and view.",
+  "settings.exceptionsUnused": "Not used while each folder keeps its own sort order and view.",
+  "settings.noExceptions": "No exception folders yet.",
+  "settings.addCurrent": "Add Current Folder",
+  "settings.remove": "Remove",
+  "settings.removeException": "Remove {path} from exceptions",
+
   "motion.system": "Match System",
 
   "language.menu": "Language / Jazyk",

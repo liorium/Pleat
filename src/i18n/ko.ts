@@ -89,6 +89,18 @@ export const ko = {
   "update.dismiss": "닫기",
   "toolbar.about": "Pleat 정보",
 
+  "settings.title": "설정",
+  "settings.sortMemory": "정렬과 보기 방식 기억",
+  "settings.sortAll": "모든 폴더에 같은 정렬과 보기 방식 적용",
+  "settings.sortPerFolder": "폴더마다 따로 기억",
+  "settings.exceptions": "예외 폴더",
+  "settings.exceptionsHint": "예외 폴더는 각자 자기 정렬과 보기 방식을 기억합니다.",
+  "settings.exceptionsUnused": "폴더마다 따로 기억하는 동안에는 사용되지 않습니다.",
+  "settings.noExceptions": "등록된 예외 폴더가 없습니다.",
+  "settings.addCurrent": "현재 폴더 추가",
+  "settings.remove": "삭제",
+  "settings.removeException": "예외에서 삭제: {path}",
+
   "motion.system": "시스템 설정에 맞춤",
 
   "language.menu": "Language / 언어",

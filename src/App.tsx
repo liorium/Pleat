@@ -15,6 +15,7 @@ import { ConfirmDialog, type ConfirmRequest } from "./components/ConfirmDialog";
 import { ContextMenu, type MenuItem } from "./components/ContextMenu";
 import { EmptyState } from "./components/EmptyState";
 import { AboutDialog } from "./components/AboutDialog";
+import { SettingsDialog } from "./components/SettingsDialog";
 import { PropertiesDialog } from "./components/PropertiesDialog";
 import { IconView } from "./components/IconView";
 import { ListView } from "./components/ListView";
@@ -261,6 +262,8 @@ export default function App() {
   const [menu, setMenu] = useState<MainMenu | null>(null);
   const [propertiesFor, setPropertiesFor] = useState<FileEntry | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
+  /** Pleat: okno Nastavení (Ctrl+,). */
+  const [settingsOpen, setSettingsOpen] = useState(false);
   /** Paleta příkazů (Ctrl+K). */
   const [paletteOpen, setPaletteOpen] = useState(false);
   /** Registr příkazů z posledního renderu — pro handler kláves. */
@@ -1917,6 +1920,7 @@ export default function App() {
     menu !== null ||
     propertiesFor !== null ||
     aboutOpen ||
+    settingsOpen ||
     paletteOpen ||
     confirm !== null ||
     conflict !== null ||
@@ -2812,6 +2816,7 @@ export default function App() {
         enabled: currentDir !== null,
       },
       checkUpdates: { run: () => void storage.setUpdates({ check: !updates.check }), checked: updates.check },
+      settings: { run: () => setSettingsOpen(true) },
       about: { run: () => setAboutOpen(true) },
     },
     t,
@@ -3516,6 +3521,16 @@ export default function App() {
 
       {aboutOpen && (
         <AboutDialog onClose={() => setAboutOpen(false)} />
+      )}
+
+      {settingsOpen && (
+        <SettingsDialog
+          // Paměť řazení jde podle nav.current (v column view kořen sloupců).
+          currentDir={overlayMode ? null : nav.current}
+          currentSort={{ key: sortKey, direction: sortDirection }}
+          currentView={viewMode}
+          onClose={() => setSettingsOpen(false)}
+        />
       )}
 
       {quickLookOpen && activeEntry && !activeEntry.is_dir && (

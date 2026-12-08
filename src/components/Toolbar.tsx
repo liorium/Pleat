@@ -322,6 +322,7 @@ export function Toolbar({
     },
     { type: "separator" },
     ...(__STORE__ ? [] : [item("checkUpdates")]),
+    item("settings"),
     item("about"),
   ];
 
