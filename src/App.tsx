@@ -82,6 +82,7 @@ import {
 } from "./format";
 import { errorText, failure, languageSetting, t, useLocale, type MessageKey } from "./i18n";
 import { homeDir } from "@tauri-apps/api/path";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { canDropInto, droppedPaths, endDrag, getDrag, isExternalFileDrag } from "./lib/dnd";
 import { isTypingTarget } from "./lib/dom";
 import {
@@ -2674,7 +2675,8 @@ export default function App() {
     {
       palette: { run: () => setPaletteOpen(true) },
       newTab: { run: () => openTab(currentDir), enabled: currentDir !== null },
-      closeTab: { run: () => closeTab(activeTabId), enabled: openTabs.length > 1 },
+      // Pleat: na poslední záložce Ctrl+W zavře okno (jako tlačítko Zavřít).
+      closeTab: { run: () => (openTabs.length > 1 ? closeTab(activeTabId) : void getCurrentWindow().close()) },
       nextTab: { run: () => cycleTab(1), enabled: openTabs.length > 1 },
       previousTab: { run: () => cycleTab(-1), enabled: openTabs.length > 1 },
       toggleSplit: { run: toggleSplit, checked: splitOn },
