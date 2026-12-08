@@ -105,7 +105,7 @@ export const en = {
   "settings.startFolderUseCurrent": "Use Current Folder",
   "settings.startFolderClear": "Clear start folder",
   "settings.hotkey": "Hide Window Shortcut",
-  "settings.hotkeyHint": "Works system-wide: hides the window, and the same shortcut shows it again.",
+  "settings.hotkeyHint": "Works system-wide: hides the window, and the same shortcut shows it again. While hidden, the window keeps an icon in the notification area.",
   "settings.hotkeyRecord": "Set Shortcut",
   "settings.hotkeyRecording": "Press a shortcut…",
   "settings.hotkeyClear": "Clear hide window shortcut",

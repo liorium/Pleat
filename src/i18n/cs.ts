@@ -102,7 +102,7 @@ export const cs = {
   "settings.startFolderUseCurrent": "Použít aktuální složku",
   "settings.startFolderClear": "Zrušit počáteční složku",
   "settings.hotkey": "Zkratka pro schování okna",
-  "settings.hotkeyHint": "Funguje v celém systému: okno schová a stejnou zkratkou ho zase ukáže.",
+  "settings.hotkeyHint": "Funguje v celém systému: okno schová a stejnou zkratkou ho zase ukáže. Schované okno má ikonu v oznamovací oblasti.",
   "settings.hotkeyRecord": "Nastavit zkratku",
   "settings.hotkeyRecording": "Stiskněte zkratku…",
   "settings.hotkeyClear": "Zrušit zkratku pro schování okna",

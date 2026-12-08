@@ -107,7 +107,7 @@ export const ko = {
   "settings.startFolderUseCurrent": "현재 폴더로 지정",
   "settings.startFolderClear": "시작 폴더 해제",
   "settings.hotkey": "창 숨기기 단축키",
-  "settings.hotkeyHint": "다른 프로그램을 쓰는 중에도 동작합니다. 창을 숨기고, 같은 단축키로 다시 보여 줍니다.",
+  "settings.hotkeyHint": "다른 프로그램을 쓰는 중에도 동작합니다. 창을 숨기고, 같은 단축키로 다시 보여 줍니다. 숨긴 동안에는 알림 영역에 아이콘이 표시됩니다.",
   "settings.hotkeyRecord": "단축키 지정",
   "settings.hotkeyRecording": "단축키를 누르세요…",
   "settings.hotkeyClear": "창 숨기기 단축키 해제",
