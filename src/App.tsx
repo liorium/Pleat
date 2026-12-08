@@ -1952,6 +1952,25 @@ export default function App() {
     conflict !== null ||
     toolbarMenuOpen;
 
+  // Pleat: šipka vpravo v seznamu otevře složku a po načtení v ní označí první
+  // položku — jako nový sloupec v column view, takže jde šipkou pokračovat hlouběji.
+  const selectFirstIn = useRef<string | null>(null);
+  const panelLoading = panel.loading;
+  useEffect(() => {
+    const target = selectFirstIn.current;
+    if (target === null) return;
+    // Uživatel mezitím odešel jinam (nebo složka má zapamatované sloupce).
+    if (isColumnView || currentDir === null || !storage.samePath(currentDir, target)) {
+      selectFirstIn.current = null;
+      return;
+    }
+    // Čeká se na celý výpis té složky; do té doby je v `visibleEntries` stará složka nebo první dávka.
+    const shown = panel.loadedPathRef.current;
+    if (panelLoading || shown === null || !storage.samePath(shown, target)) return;
+    selectFirstIn.current = null;
+    selectIndex(0, false);
+  }, [visibleEntries, panelLoading, currentDir, isColumnView, selectIndex, panel.loadedPathRef]);
+
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       // Modal si klávesy obsluhuje sám. Platí to pro všechny, ne jen Quick Look:
@@ -2011,6 +2030,17 @@ export default function App() {
         // kontejneru — tady jen Icon a List View.
         case "ArrowRight":
         case "ArrowLeft":
+          // Pleat: v seznamu šipky procházejí složkami jako v column view —
+          // vpravo do vybrané složky, vlevo o úroveň výš.
+          if (viewMode === "list" && !event.shiftKey) {
+            event.preventDefault();
+            if (event.key === "ArrowLeft") goToParent();
+            else if (activeEntry?.is_dir) {
+              selectFirstIn.current = activeEntry.path;
+              open(activeEntry);
+            }
+            break;
+          }
           // V seznamu vodorovný pohyb nemá kam jít.
           if (viewMode !== "icon") break;
           event.preventDefault();
@@ -2074,6 +2104,7 @@ export default function App() {
     isColumnView,
     activeEntry,
     open,
+    goToParent,
     moveSelection,
     selectIndex,
     findByPrefix,
