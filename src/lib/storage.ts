@@ -43,6 +43,8 @@ const KEY_TRANSPARENCY_STRENGTH = "transparencyStrength";
 // rozmazaná, starý klíč se při načtení smaže.
 const KEY_LEGACY_TRANSPARENCY_STYLE = "transparencyStyle";
 const KEY_LEGACY_TRANSPARENCY = "transparency";
+// Pleat: paměť řazení. Tady jen surová hodnota — tvar zná a čistí lib/sortMemory.ts.
+const KEY_SORT_MEMORY = "sortMemory";
 
 /** Animace: podle systému (omezit animace ve Windows), vždy, nebo nikdy. */
 export type MotionPreference = "system" | "on" | "off";
@@ -113,6 +115,8 @@ export type Snapshot = {
   /** Průhledné okno (plocha za aplikací prosvítá); výchozí vypnuto. */
   windowTransparency: boolean;
   transparencyStrength: TransparencyStrength;
+  /** Pleat: paměť řazení tak, jak je v souboru; čte se přes sanitizeSortMemory(). */
+  sortMemory: unknown;
 };
 
 const EMPTY: Snapshot = {
@@ -135,6 +139,7 @@ const EMPTY: Snapshot = {
   commandUsage: {},
   windowTransparency: false,
   transparencyStrength: "medium",
+  sortMemory: null,
 };
 
 export const SPLIT_RATIO_MIN = 0.25;
@@ -346,6 +351,7 @@ export function init(): Promise<void> {
       transparencyStrength,
       extensionMode,
       iconSize,
+      sortMemory,
     ] = await Promise.all([
       store.get<unknown>(KEY_FAVORITES),
       store.get<unknown>(KEY_RECENTS),
@@ -364,6 +370,7 @@ export function init(): Promise<void> {
       store.get<unknown>(KEY_TRANSPARENCY_STRENGTH),
       store.get<unknown>(KEY_EXTENSIONS),
       store.get<unknown>(KEY_ICON_SIZE),
+      store.get<unknown>(KEY_SORT_MEMORY),
     ]);
 
     commit({
@@ -386,6 +393,7 @@ export function init(): Promise<void> {
       commandUsage: sanitizeUsage(usage),
       windowTransparency: windowTransparency === true,
       transparencyStrength: TRANSPARENCY_STRENGTHS.find((s) => s === transparencyStrength) ?? "medium",
+      sortMemory: sortMemory ?? null,
     });
     // Zrcadlo pro první render drží krok se souborem (i po smazání dat WebView2).
     writeThemeMirror(cache.theme);
@@ -492,6 +500,14 @@ export async function setTerminal(value: TerminalPreference): Promise<void> {
 export async function setSavedTabs(value: SavedTabs): Promise<void> {
   commit({ tabs: value });
   await persist(KEY_TABS, value);
+}
+
+/* ------------------------------ paměť řazení -------------------------------- */
+
+/** Pleat: celá paměť řazení najednou (tvar viz lib/sortMemory.ts). */
+export async function setSortMemory(value: unknown): Promise<void> {
+  commit({ sortMemory: value });
+  await persist(KEY_SORT_MEMORY, value);
 }
 
 /* ---------------------------- paleta příkazů --------------------------------- */
