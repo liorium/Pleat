@@ -23,7 +23,9 @@ use windows::Win32::System::Com::{
     STGM_SHARE_DENY_NONE,
 };
 use windows::Win32::System::Ole::IObjectWithSite;
-use windows::Win32::UI::Input::KeyboardAndMouse::VK_ESCAPE;
+use windows::Win32::UI::Input::KeyboardAndMouse::{
+    GetAsyncKeyState, VIRTUAL_KEY, VK_CONTROL, VK_ESCAPE, VK_MENU, VK_SHIFT, VK_W,
+};
 use windows::Win32::UI::Shell::PropertiesSystem::{IInitializeWithFile, IInitializeWithStream};
 use windows::Win32::UI::Shell::{
     AssocQueryStringW, DefSubclassProc, IInitializeWithItem, IPreviewHandler, IPreviewHandlerFrame,
@@ -32,7 +34,7 @@ use windows::Win32::UI::Shell::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateAcceleratorTableW, CreateWindowExW, DestroyWindow, DispatchMessageW, IsIconic, IsWindowVisible,
-    MsgWaitForMultipleObjectsEx, PeekMessageW, PostMessageW, SetWindowPos, TranslateMessage, ACCEL, FVIRTKEY, MSG,
+    MsgWaitForMultipleObjectsEx, PeekMessageW, PostMessageW, SetWindowPos, TranslateMessage, ACCEL, FCONTROL, FVIRTKEY, MSG,
     MWMO_INPUTAVAILABLE, PM_REMOVE, QS_ALLINPUT, SWP_HIDEWINDOW, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
     SWP_SHOWWINDOW, WM_CLOSE, WM_KEYDOWN,
     WM_NCDESTROY, WM_SETFOCUS, WM_WINDOWPOSCHANGED, WS_CLIPCHILDREN, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
@@ -124,22 +126,40 @@ struct Frame;
 impl IPreviewHandlerFrame_Impl for Frame_Impl {
     fn GetWindowContext(&self) -> windows::core::Result<PREVIEWHANDLERFRAMEINFO> {
         // Handler podle tabulky pozná, které klávesy rám chce; uvolňuje ji handler.
-        let table = [ACCEL { fVirt: FVIRTKEY, key: VK_ESCAPE.0, cmd: VK_ESCAPE.0 }];
+        let table = [
+            ACCEL { fVirt: FVIRTKEY, key: VK_ESCAPE.0, cmd: VK_ESCAPE.0 },
+            ACCEL { fVirt: FVIRTKEY | FCONTROL, key: VK_W.0, cmd: VK_W.0 },
+        ];
         let haccel = unsafe { CreateAcceleratorTableW(&table) }?;
         Ok(PREVIEWHANDLERFRAMEINFO { haccel, cAccelEntries: table.len() as u32 })
     }
 
     fn TranslateAccelerator(&self, pmsg: *const MSG) -> windows::core::Result<()> {
         // Ok = klávesu vzal rám; S_FALSE = ať ji zpracuje handler (Word posílá i klávesy mimo tabulku).
-        let escape = unsafe { pmsg.as_ref() }
-            .is_some_and(|message| message.message == WM_KEYDOWN && message.wParam.0 == VK_ESCAPE.0 as usize);
-        if !escape {
+        // Stav modifikátorů fyzicky: klávesu zpracovává jiný proces, stav fronty tohoto vlákna by neseděl.
+        let down = |key: VIRTUAL_KEY| unsafe { GetAsyncKeyState(key.0 as i32) } < 0;
+        let modifiers = (down(VK_CONTROL), down(VK_SHIFT), down(VK_MENU));
+        let Some(key) = unsafe { pmsg.as_ref() }
+            .and_then(|message| frame_key(message, modifiers.0, modifiers.1, modifiers.2))
+        else {
             return Err(S_FALSE.into());
-        }
+        };
         if let Some(app) = APP.get() {
-            let _ = app.emit("native-preview-key", "Escape");
+            let _ = app.emit("native-preview-key", key);
         }
         Ok(())
+    }
+}
+
+/// Klávesa, kterou rám převezme od handleru, jménem pro stránku: Esc zavře náhled, Ctrl+W záložku (na poslední okno).
+fn frame_key(message: &MSG, ctrl: bool, shift: bool, alt: bool) -> Option<&'static str> {
+    if message.message != WM_KEYDOWN {
+        return None;
+    }
+    match VIRTUAL_KEY(message.wParam.0 as u16) {
+        VK_ESCAPE => Some("Escape"),
+        VK_W if ctrl && !shift && !alt => Some("Ctrl+W"),
+        _ => None,
     }
 }
 
@@ -514,6 +534,18 @@ pub fn close_requested(window: &Window, api: &CloseRequestApi) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn frame_takes_escape_and_ctrl_w() {
+        let down = |key: u16| MSG { message: WM_KEYDOWN, wParam: WPARAM(key as usize), ..Default::default() };
+        assert_eq!(frame_key(&down(VK_ESCAPE.0), false, false, false), Some("Escape"));
+        assert_eq!(frame_key(&down(0x57), true, false, false), Some("Ctrl+W"));
+        // Samotné W, Ctrl+Shift+W a AltGr+W (Ctrl+Alt) patří dokumentu.
+        assert_eq!(frame_key(&down(0x57), false, false, false), None);
+        assert_eq!(frame_key(&down(0x57), true, true, false), None);
+        assert_eq!(frame_key(&down(0x57), true, false, true), None);
+        assert_eq!(frame_key(&MSG { message: WM_CLOSE, wParam: WPARAM(0x57), ..Default::default() }, true, false, false), None);
+    }
 
     #[test]
     fn accepts_only_the_three_extensions() {

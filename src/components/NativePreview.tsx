@@ -128,10 +128,12 @@ export function NativePreview({ entry, visible, loading, fallback }: Props) {
     setAllowDownloaded(true);
   };
 
-  // Klávesnici má dokument; Esc, který handler předal rámu, dostane běžná obsluha kláves náhledu.
+  // Klávesnici má dokument; Esc a Ctrl+W, které handler předal rámu, dostane běžná obsluha kláves.
   useEffect(() => {
     const unlisten = listen<string>("native-preview-key", ({ payload: key }) => {
-      window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+      // Ctrl+W ve tvaru, který najde zkratka z registru příkazů (podle fyzické klávesy).
+      const init = key === "Ctrl+W" ? { key: "w", code: "KeyW", ctrlKey: true } : { key };
+      window.dispatchEvent(new KeyboardEvent("keydown", { ...init, bubbles: true }));
     });
     return () => void unlisten.then((off) => off());
   }, []);

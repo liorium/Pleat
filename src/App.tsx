@@ -1951,6 +1951,10 @@ export default function App() {
     confirm !== null ||
     conflict !== null ||
     toolbarMenuOpen;
+  // Pleat: nad samotným náhledem souboru (bez menu a dialogu) projde Ctrl+W.
+  const previewOnly =
+    (quickLookOpen || overlayPreview !== null) &&
+    !(menu !== null || propertiesFor !== null || aboutOpen || settingsOpen || paletteOpen || confirm !== null || conflict !== null || toolbarMenuOpen);
 
   // Pleat: šipka vpravo v seznamu otevře složku a po načtení v ní označí první
   // položku — jako nový sloupec v column view, takže jde šipkou pokračovat hlouběji.
@@ -1976,6 +1980,13 @@ export default function App() {
       // Modal si klávesy obsluhuje sám. Platí to pro všechny, ne jen Quick Look:
       // pod otevřenými Vlastnostmi šel dřív stisknout Delete a smazat výběr,
       // který uživatel za dialogem ani neviděl.
+      // Pleat: Ctrl+W nad náhledem dělá totéž co bez něj — zavře záložku, na poslední celé okno.
+      const commands = commandsRef.current;
+      if (previewOnly && commands && commandForKey(commands, event, { typing: false, overlay: true }) === commands.closeTab) {
+        event.preventDefault();
+        commands.closeTab.run();
+        return;
+      }
       if (modalOpen) return;
       // Menu, která drží vlastní stav mimo App (Více v toolbaru, sidebar) —
       // pod nimi nesmí projít Delete, F2 ani Ctrl+V. Menu se pozná podle DOM.
@@ -2098,6 +2109,7 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [
     modalOpen,
+    previewOnly,
     tagFilter,
     trashView,
     search,
