@@ -2762,6 +2762,11 @@ export default function App() {
       viewIcons: { run: () => changeViewMode("icon"), checked: viewMode === "icon" },
       viewList: { run: () => changeViewMode("list"), checked: viewMode === "list" },
       viewColumns: { run: () => changeViewMode("column"), checked: viewMode === "column" },
+      // Pleat: řazení klávesou Alt+1…4, jako klik na záhlaví sloupce.
+      sortByName: { run: () => activeFns.sortBy("name"), checked: sortKey === "name" },
+      sortByModified: { run: () => activeFns.sortBy("modified"), checked: sortKey === "modified" },
+      sortBySize: { run: () => activeFns.sortBy("size"), checked: sortKey === "size" },
+      sortByKind: { run: () => activeFns.sortBy("kind"), checked: sortKey === "kind" },
       toggleHidden: { run: toggleHidden, checked: showHidden === true },
       toggleTheme: { run: toggleTheme, title: theme === "dark" ? t("toolbar.lightMode") : t("toolbar.darkMode") },
       themeLight: { run: () => changeTheme("light"), checked: themePreference === "light" },

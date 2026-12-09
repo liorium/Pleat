@@ -26,6 +26,11 @@ export type CommandId =
   | "viewIcons"
   | "viewList"
   | "viewColumns"
+  // Pleat: řazení klávesou Alt+1…4.
+  | "sortByName"
+  | "sortByModified"
+  | "sortBySize"
+  | "sortByKind"
   | "toggleHidden"
   | "toggleTheme"
   | "themeLight"
@@ -139,6 +144,12 @@ const DEFINITIONS: Record<CommandId, CommandDefinition> = {
   viewIcons: { title: "toolbar.viewAsIcons" },
   viewList: { title: "toolbar.viewAsList" },
   viewColumns: { title: "toolbar.viewAsColumns" },
+  // Pleat: jako klik na záhlaví sloupce (stejný sloupec znovu = opačný směr); čísla v pořadí sloupců seznamu.
+  // Podle fyzické klávesy — na české klávesnici jsou na číslicích háčky.
+  sortByName: { title: "command.sortByName", shortcut: "Alt+1", keys: [{ code: "Digit1", alt: true }] },
+  sortByModified: { title: "command.sortByModified", shortcut: "Alt+2", keys: [{ code: "Digit2", alt: true }] },
+  sortBySize: { title: "command.sortBySize", shortcut: "Alt+3", keys: [{ code: "Digit3", alt: true }] },
+  sortByKind: { title: "command.sortByKind", shortcut: "Alt+4", keys: [{ code: "Digit4", alt: true }] },
   toggleHidden: {
     title: "toolbar.showHidden",
     shortcut: "Ctrl+Shift+.",

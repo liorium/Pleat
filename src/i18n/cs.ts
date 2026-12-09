@@ -145,6 +145,11 @@ export const cs = {
   "command.motionSystem": "Animace: podle systému",
   "command.motionOn": "Animace: zapnuto",
   "command.motionOff": "Animace: vypnuto",
+  // Pleat: řazení klávesou Alt+1…4.
+  "command.sortByName": "Řazení: název",
+  "command.sortByModified": "Řazení: datum úpravy",
+  "command.sortBySize": "Řazení: velikost",
+  "command.sortByKind": "Řazení: druh",
   "command.transparencyOn": "Průhlednost: zapnout",
   "command.transparencyOff": "Průhlednost: vypnout",
   "command.terminalAuto": "Terminál: automaticky",

@@ -146,6 +146,11 @@ export const en = {
   "command.motionSystem": "Animations: System",
   "command.motionOn": "Animations: On",
   "command.motionOff": "Animations: Off",
+  // Pleat: řazení klávesou Alt+1…4.
+  "command.sortByName": "Sort By: Name",
+  "command.sortByModified": "Sort By: Date Modified",
+  "command.sortBySize": "Sort By: Size",
+  "command.sortByKind": "Sort By: Kind",
   "command.transparencyOn": "Transparency: Turn On",
   "command.transparencyOff": "Transparency: Turn Off",
   "command.terminalAuto": "Terminal: Automatic",
