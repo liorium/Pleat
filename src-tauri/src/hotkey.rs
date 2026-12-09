@@ -92,7 +92,9 @@ unsafe fn show(hwnd: HWND) {
 
 /// Okno v popředí schová; schované, minimalizované nebo překryté ukáže a aktivuje.
 unsafe fn toggle(hwnd: HWND) {
-    if IsWindowVisible(hwnd).as_bool() && !IsIconic(hwnd).as_bool() && GetForegroundWindow() == hwnd {
+    // Pleat: vpředu může být i okno náhledu dokumentu (fokus v dokumentu).
+    let front = GetForegroundWindow();
+    if IsWindowVisible(hwnd).as_bool() && !IsIconic(hwnd).as_bool() && (front == hwnd || crate::native_preview::is_host(front)) {
         let _ = ShowWindow(hwnd, SW_HIDE);
         tray(hwnd, true);
     } else {

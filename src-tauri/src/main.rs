@@ -15,6 +15,7 @@ mod external_drop;
 mod fileop;
 mod hotkey;
 mod native_drag;
+mod native_preview;
 mod recycle;
 mod shellnew;
 mod snap;
@@ -3044,9 +3045,13 @@ fn main() {
             shellnew::preload();
             Ok(())
         })
-        .on_window_event(|_, event| {
+        .on_window_event(|window, event| {
             if matches!(event, tauri::WindowEvent::Resized(_) | tauri::WindowEvent::ScaleFactorChanged { .. }) {
                 snap::reposition();
+            }
+            // Pleat: před zavřením okna uklidit náhled dokumentu (handler Office).
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                native_preview::close_requested(window, api);
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -3061,6 +3066,9 @@ fn main() {
             get_disk_free_space,
             read_text_file,
             read_file_bytes,
+            native_preview::native_preview_open,
+            native_preview::native_preview_close,
+            native_preview::native_preview_place,
             rename_path,
             fileop::delete_paths,
             fileop::transfer_elevated,
