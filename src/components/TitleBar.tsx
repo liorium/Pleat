@@ -2,7 +2,8 @@ import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect, useState } from "react";
 
-import appIcon from "../assets/icon.png";
+// Pleat: v liště 16 px verze ikony pro malé velikosti (bez světelných efektů, jako vrstvy 16–32 px v icon.ico).
+import appIcon from "../assets/icon-small.png";
 import { useT } from "../i18n";
 
 /** Glyfy Segoe Fluent Icons (Windows 11); Segoe MDL2 Assets (Windows 10) má stejné kódy. */
