@@ -97,6 +97,9 @@ export const cs = {
   "settings.addCurrent": "Přidat aktuální složku",
   "settings.remove": "Odebrat",
   "settings.removeException": "Odebrat {path} z výjimek",
+  // Pleat: volby řádku výjimky.
+  "settings.sortDirection": "Směr řazení",
+  "settings.viewMode": "Zobrazení",
   "settings.notSet": "Nenastaveno",
   "settings.clear": "Zrušit",
   "settings.startFolder": "Počáteční složka",

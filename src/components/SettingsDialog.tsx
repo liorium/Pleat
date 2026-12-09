@@ -1,14 +1,37 @@
 import { useState, type KeyboardEvent } from "react";
 
 import { Dialog } from "./Dialog";
-import { useT } from "../i18n";
-import { addException, removeException, type SortChoice, type SortMode } from "../lib/sortMemory";
+import type { SortKey } from "../format";
+import { useT, type MessageKey } from "../i18n";
+import {
+  addException,
+  recordSort,
+  recordView,
+  removeException,
+  resolveSort,
+  resolveView,
+  type SortChoice,
+  type SortMode,
+} from "../lib/sortMemory";
 import * as storage from "../lib/storage";
 import { readSortMemory, useSortMemory } from "../lib/useSortMemory";
 import { useStorage } from "../lib/useStorage";
 import { hotkeyFromEvent, type WindowHotkey } from "../lib/windowHotkey";
 import { chooseWindowHotkey, readWindowHotkey, windowHotkeyActive } from "../lib/windowHotkeyStore";
 import type { ViewMode } from "../types";
+
+// Pleat: volby řádku výjimky — stejné texty jako menu Řadit a přepínač zobrazení.
+const SORT_KEYS: [SortKey, MessageKey][] = [
+  ["name", "sort.name"],
+  ["modified", "sort.modified"],
+  ["size", "sort.size"],
+  ["kind", "sort.kind"],
+];
+const VIEWS: [ViewMode, MessageKey][] = [
+  ["icon", "toolbar.viewAsIcons"],
+  ["list", "toolbar.viewAsList"],
+  ["column", "toolbar.viewAsColumns"],
+];
 
 /**
  * Pleat: okno Nastavení (Ctrl+,) — paměť řazení a zobrazení (režim a výjimky),
@@ -66,6 +89,12 @@ export function SettingsDialog({
     );
   };
   const remove = (key: string) => void storage.setSortMemory(removeException(readSortMemory(), key));
+  // Pleat: změna jedné volby výjimky; ostatní volby zůstávají, jak jsou.
+  const editSort = (key: string, change: Partial<SortChoice>) => {
+    const latest = readSortMemory();
+    void storage.setSortMemory(recordSort(latest, key, { ...resolveSort(latest, key), ...change }));
+  };
+  const editView = (key: string, view: ViewMode) => void storage.setSortMemory(recordView(readSortMemory(), key, view));
 
   return (
     <Dialog
@@ -104,21 +133,75 @@ export function SettingsDialog({
             {exceptions.length === 0 ? (
               <p className="py-1 text-[12px] text-secondary">{t("settings.noExceptions")}</p>
             ) : (
-              <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto">
-                {exceptions.map(([key, path]) => (
-                  <li key={key} className="flex items-center justify-between gap-3">
-                    <span className="min-w-0 text-[12px] break-all">{path}</span>
-                    <button
-                      type="button"
-                      disabled={perFolder}
-                      aria-label={t("settings.removeException", { path })}
-                      onClick={() => remove(key)}
-                      className="fw-button shrink-0"
-                    >
-                      {t("settings.remove")}
-                    </button>
-                  </li>
-                ))}
+              // Pleat: řádek výjimky má i volby — oddělené čarou, posouvá se celé okno (ne vnořený seznam).
+              <ul className="flex flex-col divide-y divide-line">
+                {exceptions.map(([key, path]) => {
+                  const sort = resolveSort(memory, key);
+                  return (
+                    <li key={key} className="flex flex-col gap-1.5 py-2.5 first:pt-0.5">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="min-w-0 text-[12px] break-all">{path}</span>
+                        <button
+                          type="button"
+                          disabled={perFolder}
+                          aria-label={t("settings.removeException", { path })}
+                          onClick={() => remove(key)}
+                          className="fw-button shrink-0"
+                        >
+                          {t("settings.remove")}
+                        </button>
+                      </div>
+                      {/* Pleat: řazení a zobrazení výjimky — vidět a měnit přímo tady. */}
+                      <div role="group" aria-label={path} className="flex flex-wrap items-center gap-1.5">
+                        <select
+                          aria-label={t("menu.sortBy")}
+                          disabled={perFolder}
+                          value={sort.key}
+                          onChange={(event) => editSort(key, { key: event.target.value as SortKey })}
+                          className="fw-button"
+                        >
+                          {SORT_KEYS.map(([value, label]) => (
+                            <option key={value} value={value}>
+                              {t(label)}
+                            </option>
+                          ))}
+                        </select>
+                        <select
+                          aria-label={t("settings.sortDirection")}
+                          disabled={perFolder}
+                          value={sort.direction}
+                          onChange={(event) => editSort(key, { direction: event.target.value === "desc" ? "desc" : "asc" })}
+                          className="fw-button"
+                        >
+                          <option value="asc">{t("sort.ascending")}</option>
+                          <option value="desc">{t("sort.descending")}</option>
+                        </select>
+                        <select
+                          aria-label={t("settings.viewMode")}
+                          disabled={perFolder}
+                          value={resolveView(memory, key)}
+                          onChange={(event) => editView(key, event.target.value as ViewMode)}
+                          className="fw-button"
+                        >
+                          {VIEWS.map(([value, label]) => (
+                            <option key={value} value={value}>
+                              {t(label)}
+                            </option>
+                          ))}
+                        </select>
+                        <label className="flex items-center gap-1.5 text-[12px]">
+                          <input
+                            type="checkbox"
+                            disabled={perFolder}
+                            checked={sort.foldersFirst ?? true}
+                            onChange={(event) => editSort(key, { foldersFirst: event.target.checked })}
+                          />
+                          {t("sort.foldersFirst")}
+                        </label>
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             )}
 

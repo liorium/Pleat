@@ -100,6 +100,9 @@ export const en = {
   "settings.addCurrent": "Add Current Folder",
   "settings.remove": "Remove",
   "settings.removeException": "Remove {path} from exceptions",
+  // Pleat: volby řádku výjimky.
+  "settings.sortDirection": "Sort Direction",
+  "settings.viewMode": "View",
   "settings.notSet": "Not set",
   "settings.clear": "Clear",
   "settings.startFolder": "Start Folder",
