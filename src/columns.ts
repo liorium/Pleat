@@ -120,7 +120,8 @@ function matchesFilter(entry: FileEntry, needle: string): boolean {
   return needle === "" || entry.name.toLowerCase().includes(needle);
 }
 
-export type ColumnSort = { key: SortKey; direction: SortDirection };
+// Pleat: foldersFirst = složky první (sortEntries).
+export type ColumnSort = { key: SortKey; direction: SortDirection; foldersFirst: boolean };
 
 export function useColumns(
   rootPath: string | null,
@@ -164,7 +165,7 @@ export function useColumns(
 
   /** Seřazené a u zaměřeného sloupce vyfiltrované — přesně to, co je vidět. */
   const shown = useCallback((entries: FileEntry[], index: number) => {
-    const ordered = sortEntries(entries, sortRef.current.key, sortRef.current.direction);
+    const ordered = sortEntries(entries, sortRef.current.key, sortRef.current.direction, sortRef.current.foldersFirst);
     const { needle: current, focusedIndex: focused } = filterRef.current;
     return index === focused ? ordered.filter((entry) => matchesFilter(entry, current)) : ordered;
   }, []);
@@ -173,9 +174,9 @@ export function useColumns(
     () =>
       rawColumns.map((column) => ({
         ...column,
-        entries: sortEntries(column.entries, sort.key, sort.direction),
+        entries: sortEntries(column.entries, sort.key, sort.direction, sort.foldersFirst),
       })),
-    [rawColumns, sort.key, sort.direction],
+    [rawColumns, sort.key, sort.direction, sort.foldersFirst],
   );
 
   const loadColumn = useCallback(

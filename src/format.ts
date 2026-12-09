@@ -179,12 +179,14 @@ export function sortEntries(
   entries: FileEntry[],
   key: SortKey,
   direction: SortDirection,
+  // Pleat: false = složky a soubory promíchané jen podle sloupce.
+  foldersFirst = true,
 ): FileEntry[] {
   const factor = direction === "asc" ? 1 : -1;
 
   return [...entries].sort((a, b) => {
     // Složky drží první bez ohledu na sloupec i směr, stejně jako to vrací backend.
-    if (a.is_dir !== b.is_dir) return a.is_dir ? -1 : 1;
+    if (foldersFirst && a.is_dir !== b.is_dir) return a.is_dir ? -1 : 1;
 
     switch (key) {
       case "modified":

@@ -31,6 +31,7 @@ export type CommandId =
   | "sortByModified"
   | "sortBySize"
   | "sortByKind"
+  | "toggleFoldersFirst"
   | "toggleHidden"
   | "toggleTheme"
   | "themeLight"
@@ -150,6 +151,8 @@ const DEFINITIONS: Record<CommandId, CommandDefinition> = {
   sortByModified: { title: "command.sortByModified", shortcut: "Alt+2", keys: [{ code: "Digit2", alt: true }] },
   sortBySize: { title: "command.sortBySize", shortcut: "Alt+3", keys: [{ code: "Digit3", alt: true }] },
   sortByKind: { title: "command.sortByKind", shortcut: "Alt+4", keys: [{ code: "Digit4", alt: true }] },
+  // Pleat: složky první / promíchané se soubory — klávesa vlevo od 1.
+  toggleFoldersFirst: { title: "command.foldersFirst", shortcut: "Alt+`", keys: [{ code: "Backquote", alt: true }] },
   toggleHidden: {
     title: "toolbar.showHidden",
     shortcut: "Ctrl+Shift+.",
@@ -234,6 +237,11 @@ const DEFINITIONS: Record<CommandId, CommandDefinition> = {
 };
 
 export const COMMAND_IDS = Object.keys(DEFINITIONS) as CommandId[];
+
+/** Pleat: zkratka příkazu pro menu, která se skládají mimo registr. */
+export function shortcutOf(id: CommandId): string | undefined {
+  return DEFINITIONS[id].shortcut;
+}
 
 /** Co dodává App: akce a stav. `title` přebíjí název (Zpět: Přejmenovat „x"). */
 export type CommandHandler = {

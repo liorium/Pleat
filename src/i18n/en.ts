@@ -28,6 +28,8 @@ export const en = {
   "sort.kind": "Kind",
   "sort.ascending": "Ascending",
   "sort.descending": "Descending",
+  // Pleat: složky první / promíchané se soubory.
+  "sort.foldersFirst": "Folders First",
 
   /* ---------------------------------- toolbar --------------------------------- */
   "toolbar.back": "Back",
@@ -151,6 +153,7 @@ export const en = {
   "command.sortByModified": "Sort By: Date Modified",
   "command.sortBySize": "Sort By: Size",
   "command.sortByKind": "Sort By: Kind",
+  "command.foldersFirst": "Sort By: Folders First",
   "command.transparencyOn": "Transparency: Turn On",
   "command.transparencyOff": "Transparency: Turn Off",
   "command.terminalAuto": "Terminal: Automatic",

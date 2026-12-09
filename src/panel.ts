@@ -119,10 +119,15 @@ export function usePanel({ slot, showHidden, setNotice }: PanelOptions) {
   const remembered = useRememberedSort(nav.current);
   const sortKey = remembered?.key ?? tabSortKey;
   const sortDirection = remembered?.direction ?? tabSortDirection;
+  // Pleat: složky první se pamatují s řazením; panel bez složky je má vždy.
+  const foldersFirst = remembered?.foldersFirst ?? true;
   const chooseSort = (key: SortKey, direction: SortDirection) => {
     setSortKey(key);
     setSortDirection(direction);
-    if (nav.current !== null) rememberSort(nav.current, { key, direction });
+    if (nav.current !== null) rememberSort(nav.current, { key, direction, foldersFirst });
+  };
+  const toggleFoldersFirst = () => {
+    if (nav.current !== null) rememberSort(nav.current, { key: sortKey, direction: sortDirection, foldersFirst: !foldersFirst });
   };
   // Zobrazení (ikony / seznam / sloupce) se řídí stejnou pamětí; zapisuje ho changeViewMode.
   const viewMode = useRememberedView(nav.current) ?? tabViewMode;
@@ -249,7 +254,7 @@ export function usePanel({ slot, showHidden, setNotice }: PanelOptions) {
   const columnsApi = useColumns(
     nav.current,
     viewMode === "column",
-    { key: sortKey, direction: sortDirection },
+    { key: sortKey, direction: sortDirection, foldersFirst },
     showHidden ?? false,
     filterQuery,
     setNotice,
@@ -386,9 +391,9 @@ export function usePanel({ slot, showHidden, setNotice }: PanelOptions) {
 
   // Druh i abeceda závisí na jazyce — po přepnutí se přeřadí.
   const sortedEntries = useMemo(
-    () => sortEntries(entries, sortKey, sortDirection),
+    () => sortEntries(entries, sortKey, sortDirection, foldersFirst),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [entries, sortKey, sortDirection, locale],
+    [entries, sortKey, sortDirection, foldersFirst, locale],
   );
 
   const visibleEntries = useMemo(() => {
@@ -871,6 +876,8 @@ export function usePanel({ slot, showHidden, setNotice }: PanelOptions) {
     setSortKey: (key: SortKey) => chooseSort(key, sortDirection),
     sortDirection,
     setSortDirection: (direction: SortDirection) => chooseSort(sortKey, direction),
+    foldersFirst,
+    toggleFoldersFirst,
     query,
     setQuery,
     tagFilter,

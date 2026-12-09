@@ -25,6 +25,8 @@ export const cs = {
   "sort.kind": "Druh",
   "sort.ascending": "Vzestupně",
   "sort.descending": "Sestupně",
+  // Pleat: složky první / promíchané se soubory.
+  "sort.foldersFirst": "Složky první",
 
   /* ---------------------------------- toolbar --------------------------------- */
   "toolbar.back": "Zpět",
@@ -150,6 +152,7 @@ export const cs = {
   "command.sortByModified": "Řazení: datum úpravy",
   "command.sortBySize": "Řazení: velikost",
   "command.sortByKind": "Řazení: druh",
+  "command.foldersFirst": "Řazení: složky první",
   "command.transparencyOn": "Průhlednost: zapnout",
   "command.transparencyOff": "Průhlednost: vypnout",
   "command.terminalAuto": "Terminál: automaticky",

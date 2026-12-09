@@ -30,6 +30,8 @@ export const ko = {
   "sort.kind": "유형",
   "sort.ascending": "오름차순",
   "sort.descending": "내림차순",
+  // Pleat: složky první / promíchané se soubory.
+  "sort.foldersFirst": "폴더 먼저 표시",
 
   /* ---------------------------------- toolbar --------------------------------- */
   "toolbar.back": "뒤로",
@@ -152,6 +154,7 @@ export const ko = {
   "command.sortByModified": "정렬: 수정한 날짜",
   "command.sortBySize": "정렬: 크기",
   "command.sortByKind": "정렬: 유형",
+  "command.foldersFirst": "정렬: 폴더 먼저 표시",
   "command.transparencyOn": "투명 효과: 켜기",
   "command.transparencyOff": "투명 효과: 끄기",
   "command.terminalAuto": "터미널: 자동",

@@ -12,7 +12,8 @@ import type { ViewMode } from "../types";
  * dodává ho volající (useSortMemory.ts, SettingsDialog.tsx).
  */
 
-export type SortChoice = { key: SortKey; direction: SortDirection };
+/** `foldersFirst` chybí = složky první (starší uložený tvar ho nemá). */
+export type SortChoice = { key: SortKey; direction: SortDirection; foldersFirst?: boolean };
 
 /** all = stejné řazení ve všech složkách, folder = každá složka zvlášť. */
 export type SortMode = "all" | "folder";
@@ -47,9 +48,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function sanitizeChoice(value: unknown): SortChoice | null {
   if (!isRecord(value)) return null;
-  const { key, direction } = value;
+  const { key, direction, foldersFirst } = value;
   if (key !== "name" && key !== "modified" && key !== "size" && key !== "kind") return null;
-  return { key, direction: direction === "desc" ? "desc" : "asc" };
+  return {
+    key,
+    direction: direction === "desc" ? "desc" : "asc",
+    ...(typeof foldersFirst === "boolean" ? { foldersFirst } : {}),
+  };
 }
 
 function sanitizeView(value: unknown): ViewMode | null {

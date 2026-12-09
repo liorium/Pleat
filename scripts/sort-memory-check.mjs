@@ -121,4 +121,13 @@ assert.deepEqual(
 );
 assert.deepEqual(sanitizeSortMemory(JSON.parse(JSON.stringify(viewsPerFolder))), viewsPerFolder);
 
+// Pleat: složky první — chybějící hodnota = zapnuto, uložená false přežije načtení i výjimku.
+const mixed = { key: "modified", direction: "desc", foldersFirst: false };
+assert.deepEqual(sanitizeSortMemory({ shared: byDate }).shared, byDate);
+assert.deepEqual(sanitizeSortMemory({ shared: mixed }).shared, mixed);
+assert.deepEqual(sanitizeSortMemory({ shared: { ...byName, foldersFirst: "no" } }).shared, byName);
+const withMixed = recordSort(DEFAULT_SORT_MEMORY, "c:\\a", mixed);
+assert.deepEqual(sanitizeSortMemory(JSON.parse(JSON.stringify(withMixed))), withMixed);
+assert.deepEqual(resolveSort(addException(withMixed, "c:\\x", "C:\\X", mixed, "list"), "c:\\x"), mixed);
+
 console.log("sort-memory-check — OK");

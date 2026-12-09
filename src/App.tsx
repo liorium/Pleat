@@ -30,7 +30,7 @@ import { FolderIcon, folderDisplayName, sidebarIcon, sidebarIconColor } from "./
 import { TitleBar } from "./components/TitleBar";
 import { Toolbar } from "./components/Toolbar";
 import { CommandPalette, type PaletteAction, type PaletteFolder } from "./components/CommandPalette";
-import { buildCommands, commandForKey, type Commands } from "./commands";
+import { buildCommands, commandForKey, shortcutOf, type Commands } from "./commands";
 import { TooltipLayer } from "./components/Tooltip";
 import { Skeleton, ViewTransition } from "./components/ViewTransition";
 import {
@@ -376,6 +376,7 @@ export default function App() {
     dispatch,
     setSortKey,
     setSortDirection,
+    toggleFoldersFirst,
     setQuery,
     setTagFilter,
     setTrashView,
@@ -406,6 +407,7 @@ export default function App() {
     viewMode,
     sortKey,
     sortDirection,
+    foldersFirst,
     query,
     tagFilter,
     trashView,
@@ -2408,6 +2410,15 @@ export default function App() {
               checked: sortDirection === "desc",
               onSelect: () => setSortDirection("desc"),
             },
+            // Pleat: složky první / promíchané se soubory.
+            { type: "separator" },
+            {
+              type: "item",
+              label: t("sort.foldersFirst"),
+              shortcut: shortcutOf("toggleFoldersFirst"),
+              checked: foldersFirst,
+              onSelect: toggleFoldersFirst,
+            },
           ],
         },
         { type: "separator" },
@@ -2655,6 +2666,7 @@ export default function App() {
     viewMode,
     sortKey,
     sortDirection,
+    foldersFirst,
     showHidden,
     toggleHidden,
     open,
@@ -2709,8 +2721,17 @@ export default function App() {
         checked: sortDirection === "desc",
         onSelect: () => setSortDirection("desc"),
       },
+      // Pleat: složky první / promíchané se soubory.
+      { type: "separator" },
+      {
+        type: "item",
+        label: t("sort.foldersFirst"),
+        shortcut: shortcutOf("toggleFoldersFirst"),
+        checked: foldersFirst,
+        onSelect: toggleFoldersFirst,
+      },
     ],
-    [sortKey, sortDirection, locale],
+    [sortKey, sortDirection, foldersFirst, locale],
   );
 
   /** Zpět / Znovu na začátku menu Více — s názvem operace, jako ve Finderu. */
@@ -2767,6 +2788,7 @@ export default function App() {
       sortByModified: { run: () => activeFns.sortBy("modified"), checked: sortKey === "modified" },
       sortBySize: { run: () => activeFns.sortBy("size"), checked: sortKey === "size" },
       sortByKind: { run: () => activeFns.sortBy("kind"), checked: sortKey === "kind" },
+      toggleFoldersFirst: { run: toggleFoldersFirst, checked: foldersFirst },
       toggleHidden: { run: toggleHidden, checked: showHidden === true },
       toggleTheme: { run: toggleTheme, title: theme === "dark" ? t("toolbar.lightMode") : t("toolbar.darkMode") },
       themeLight: { run: () => changeTheme("light"), checked: themePreference === "light" },
@@ -3604,7 +3626,7 @@ export default function App() {
           currentDir={overlayMode ? null : nav.current}
           // Počáteční složka bere to, co uživatel vidí (v column view aktivní sloupec).
           shownDir={overlayMode ? null : currentDir}
-          currentSort={{ key: sortKey, direction: sortDirection }}
+          currentSort={{ key: sortKey, direction: sortDirection, foldersFirst }}
           currentView={viewMode}
           onClose={() => setSettingsOpen(false)}
         />
