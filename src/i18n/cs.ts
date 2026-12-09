@@ -466,6 +466,8 @@ export const cs = {
   "quicklook.position": "{index} z {count}",
   "quicklook.cannotLoad": "Nelze načíst obsah.",
   "quicklook.unavailable": "Náhled není k dispozici — klikni Otevřít nahoře pro otevření v aplikaci.",
+  "quicklook.downloadedFile": "Soubor pochází z internetu, proto se náhled nezobrazil.",
+  "quicklook.previewAnyway": "Přesto zobrazit",
   "quicklook.truncated": "… (soubor zkrácen, ukazuji první 1 MB)",
 
   /* ----------------------------- sloupce a výsledky --------------------------- */

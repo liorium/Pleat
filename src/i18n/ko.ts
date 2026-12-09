@@ -435,6 +435,8 @@ export const ko = {
   "quicklook.position": "{index} / {count}",
   "quicklook.cannotLoad": "내용을 불러올 수 없습니다.",
   "quicklook.unavailable": "미리 보기를 사용할 수 없습니다. 위의 열기를 클릭하면 앱에서 열 수 있습니다.",
+  "quicklook.downloadedFile": "인터넷에서 받은 파일이어서 미리 보기를 표시하지 않았습니다.",
+  "quicklook.previewAnyway": "그래도 미리 보기",
   "quicklook.truncated": "… (파일이 길어서 처음 1MB만 표시합니다)",
 
   /* ----------------------------- columns and results -------------------------- */

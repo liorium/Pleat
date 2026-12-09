@@ -19,7 +19,7 @@ export type FileGroup =
   | "app"
   | "other";
 
-export type PreviewKind = "image" | "pdf" | "markdown" | "text" | "video" | "audio" | "hwp" | "other";
+export type PreviewKind = "image" | "pdf" | "markdown" | "text" | "video" | "audio" | "hwp" | "native" | "other";
 
 /**
  * `kind` je klíč do slovníku (sloupec Druh), `format` parametr {format}
@@ -51,12 +51,12 @@ const TYPES: Record<string, FileType> = {
   markdown: type(["kind.formatDocument", "Markdown"], "text", "markdown"),
   rtf: type(["kind.formatDocument", "RTF"], "document"),
   doc: type("kind.word", "document"),
-  docx: type("kind.word", "document"),
+  docx: type("kind.word", "document", "native"),
   xls: type(["kind.spreadsheet", "Excel"], "document"),
   xlsx: type(["kind.spreadsheet", "Excel"], "document"),
   csv: type("kind.csv", "text", "text"),
-  ppt: type(["kind.presentation", "PowerPoint"], "document"),
-  pptx: type(["kind.presentation", "PowerPoint"], "document"),
+  ppt: type(["kind.presentation", "PowerPoint"], "document", "native"),
+  pptx: type(["kind.presentation", "PowerPoint"], "document", "native"),
   hwp: type(["kind.formatDocument", "HWP"], "document", "hwp"),
   hwpx: type(["kind.formatDocument", "HWPX"], "document", "hwp"),
 

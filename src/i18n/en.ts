@@ -446,6 +446,8 @@ export const en = {
   "quicklook.position": "{index} of {count}",
   "quicklook.cannotLoad": "Can't load the content.",
   "quicklook.unavailable": "No preview available — click Open above to open it in an app.",
+  "quicklook.downloadedFile": "This file came from the internet, so its preview is not shown.",
+  "quicklook.previewAnyway": "Preview anyway",
   "quicklook.truncated": "… (file truncated, showing the first 1 MB)",
 
   /* ----------------------------- columns and results -------------------------- */

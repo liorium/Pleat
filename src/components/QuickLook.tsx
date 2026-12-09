@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import DOMPurify from "dompurify";
@@ -6,6 +6,7 @@ import { marked } from "marked";
 import { Music, X } from "lucide-react";
 
 import { HwpPreview } from "./HwpPreview";
+import { NativePreview } from "./NativePreview";
 import { SmallEntryIcon, fileVisual } from "./icons";
 import { invoke } from "../fileops";
 import { formatSize, kindLabel, previewKind, type PreviewKind } from "../format";
@@ -103,7 +104,7 @@ function Centered({ children }: { children: React.ReactNode }) {
 }
 
 /** Fallback pro typy bez náhledu i pro soubory, které se nepodařilo přečíst. */
-function Unsupported({ entry, message }: { entry: FileEntry; message: string }) {
+function Unsupported({ entry, message, children }: { entry: FileEntry; message: string; children?: ReactNode }) {
   const names = useDisplayNames();
   const { Icon, tint } = fileVisual(entry);
 
@@ -115,6 +116,7 @@ function Unsupported({ entry, message }: { entry: FileEntry; message: string }) 
         {formatSize(entry.size, entry.is_dir)} · {kindLabel(entry)}
       </p>
       <p className="max-w-[420px] text-[12px] text-secondary">{message}</p>
+      {children}
     </Centered>
   );
 }
@@ -199,7 +201,7 @@ function MarkdownPreview({ entry, state }: { entry: FileEntry; state: TextState 
   );
 }
 
-function PreviewBody({ entry, state }: { entry: FileEntry; state: TextState }) {
+function PreviewBody({ entry, state, visible }: { entry: FileEntry; state: TextState; visible: boolean }) {
   const names = useDisplayNames();
   const t = useT();
   const kind = previewKind(entry);
@@ -257,6 +259,29 @@ function PreviewBody({ entry, state }: { entry: FileEntry; state: TextState }) {
           name={names.entry(entry)}
           loading={<Centered><p className="text-[13px] text-secondary">{t("common.loading")}</p></Centered>}
           fallback={(message) => <Unsupported entry={entry} message={t(message)} />}
+        />
+      );
+
+    case "native":
+      return (
+        <NativePreview
+          key={entry.path}
+          entry={entry}
+          visible={visible}
+          loading={<Centered><p className="text-[13px] text-secondary">{t("common.loading")}</p></Centered>}
+          fallback={(message, allow) => (
+            <Unsupported entry={entry} message={t(message)}>
+              {allow && (
+                <button
+                  type="button"
+                  onClick={allow}
+                  className="shrink-0 rounded-full bg-[color:var(--accent-fill)] px-3 py-1 text-[12px] font-medium text-[color:var(--on-accent)] fw-t-opacity hover:opacity-90"
+                >
+                  {t("quicklook.previewAnyway")}
+                </button>
+              )}
+            </Unsupported>
+          )}
         />
       );
 
@@ -487,7 +512,7 @@ export function QuickLook({
         <div className="min-h-0 flex-1 overflow-hidden" style={{ background: "var(--bg-main)" }}>
           {/* key vynutí remount, čímž se přehraje 100ms cross-fade při přepnutí souboru. */}
           <div key={current.path} className="ql-fade h-full w-full">
-            <PreviewBody entry={current} state={textState} />
+            <PreviewBody entry={current} state={textState} visible={visible} />
           </div>
         </div>
 
