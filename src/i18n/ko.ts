@@ -118,6 +118,15 @@ export const ko = {
   "settings.hotkeyClear": "창 숨기기 단축키 해제",
   "settings.hotkeyNeedsModifier": "Ctrl, Alt, Win 중 하나를 함께 눌러야 합니다.",
   "settings.hotkeyTaken": "이 단축키는 등록할 수 없습니다. 다른 프로그램이 이미 사용하고 있을 수 있습니다.",
+  "settings.shortcuts": "단축키",
+  "settings.shortcutsEditable": "바꿀 수 있는 단축키",
+  "settings.shortcutsFixed": "기본 단축키(바꿀 수 없음)",
+  "settings.shortcutReset": "기본값으로",
+  "settings.shortcutTaken": "이미 쓰는 단축키입니다: {name}",
+  "settings.shortcutReserved": "탭 이동이나 Windows가 쓰는 단축키라서 지정할 수 없습니다.",
+  "settings.shortcutNeedsModifier": "Ctrl이나 Alt를 함께 눌러야 합니다(F1~F12는 혼자 써도 됩니다).",
+  "settings.shortcutTabs": "탭 1~9로 이동",
+  "settings.shortcutTabsKeys": "Ctrl+1~9",
 
   "motion.system": "시스템 설정에 맞춤",
 

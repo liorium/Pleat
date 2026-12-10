@@ -116,6 +116,15 @@ export const en = {
   "settings.hotkeyClear": "Clear hide window shortcut",
   "settings.hotkeyNeedsModifier": "The shortcut must include Ctrl, Alt, or Win.",
   "settings.hotkeyTaken": "This shortcut can't be registered. Another program is probably using it.",
+  "settings.shortcuts": "Keyboard Shortcuts",
+  "settings.shortcutsEditable": "Customizable Shortcuts",
+  "settings.shortcutsFixed": "Built-in Shortcuts (can't be changed)",
+  "settings.shortcutReset": "Default",
+  "settings.shortcutTaken": "Already used by: {name}",
+  "settings.shortcutReserved": "This shortcut is reserved for switching tabs or for Windows.",
+  "settings.shortcutNeedsModifier": "The shortcut must include Ctrl or Alt (function keys F1–F12 can be used alone).",
+  "settings.shortcutTabs": "Go to Tab 1–9",
+  "settings.shortcutTabsKeys": "Ctrl+1–9",
 
   "motion.system": "Match System",
 

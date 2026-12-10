@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent } from "react";
 
 import { Dialog } from "./Dialog";
+import { defaultBindingOf, readShortcutOverrides, shortcutRows, type CommandId } from "../commands";
 import type { SortKey } from "../format";
 import { useT, type MessageKey } from "../i18n";
 import {
@@ -13,6 +14,7 @@ import {
   type SortChoice,
   type SortMode,
 } from "../lib/sortMemory";
+import { bindingFromEvent, bindingLabel, matchesBinding, sameBinding, type Binding, type KeyInput } from "../lib/shortcuts";
 import * as storage from "../lib/storage";
 import { readSortMemory, useSortMemory } from "../lib/useSortMemory";
 import { useStorage } from "../lib/useStorage";
@@ -35,7 +37,8 @@ const VIEWS: [ViewMode, MessageKey][] = [
 
 /**
  * Pleat: okno Nastavení (Ctrl+,) — paměť řazení a zobrazení (režim a výjimky),
- * počáteční složka a zkratka pro schování okna. Ostatní volby zůstávají v menu Více.
+ * počáteční složka a klávesové zkratky (schování okna, zkratky Pleat; ostatní jen pro čtení).
+ * Ostatní volby zůstávají v menu Více.
  */
 export function SettingsDialog({
   currentDir,
@@ -55,7 +58,7 @@ export function SettingsDialog({
 }) {
   const t = useT();
   const memory = useSortMemory();
-  const { startFolder, windowHotkey } = useStorage();
+  const { startFolder, windowHotkey, shortcuts } = useStorage();
   const hotkey = readWindowHotkey(windowHotkey);
   const [recording, setRecording] = useState(false);
   const [hotkeyError, setHotkeyError] = useState<"modifier" | "taken" | null>(null);
@@ -73,6 +76,49 @@ export function SettingsDialog({
     if (next === null) return; // samotný modifikátor nebo nepodporovaná klávesa
     if (next === "modifier") setHotkeyError("modifier");
     else void applyHotkey(next);
+  };
+  // Pleat: zkratky příkazů — měnitelné (příkazy Pleat) a pevné (původní, jen pro čtení).
+  const overrides = readShortcutOverrides(shortcuts);
+  const rows = shortcutRows(overrides);
+  const [recordingId, setRecordingId] = useState<CommandId | null>(null);
+  const [shortcutError, setShortcutError] = useState<string | null>(null);
+  // Kdo už zkratku má: jiný příkaz (stejné pravidlo jako při spouštění — originály mají někdy `key`)
+  // nebo zkratka pro schování okna. null = volná.
+  const takenBy = (id: CommandId, input: KeyInput, label: string): string | null => {
+    const other = rows.find((row) => row.id !== id && row.keys.some((key) => matchesBinding(key, input)));
+    if (other) return t(other.title);
+    return hotkey !== null && hotkey.label === label ? t("settings.hotkey") : null;
+  };
+  const saveShortcut = (id: CommandId, next: Binding | undefined) => {
+    const changed = { ...overrides };
+    const fallback = defaultBindingOf(id);
+    // Výchozí zkratka se neukládá — v souboru zůstanou jen změny.
+    if (next === undefined || (fallback !== undefined && sameBinding(fallback, next))) delete changed[id];
+    else changed[id] = next;
+    void storage.setShortcuts(changed);
+  };
+  const recordShortcut = (event: KeyboardEvent) => {
+    // Jako u zkratky okna: Tab odchází, Esc zavírá okno; samotný modifikátor se přeskočí.
+    if (recordingId === null || event.key === "Tab") return;
+    event.preventDefault();
+    const next = bindingFromEvent(event);
+    if (next === null) return;
+    if (next === "modifier") return setShortcutError(t("settings.shortcutNeedsModifier"));
+    if (next === "reserved") return setShortcutError(t("settings.shortcutReserved"));
+    const name = takenBy(recordingId, event, bindingLabel(next));
+    if (name !== null) return setShortcutError(t("settings.shortcutTaken", { name }));
+    saveShortcut(recordingId, next);
+    setRecordingId(null);
+    setShortcutError(null);
+  };
+  // Výchozí zkratku mezitím mohl dostat jiný příkaz — pak by měly dva stejnou klávesu.
+  const resetShortcut = (id: CommandId) => {
+    const fallback = defaultBindingOf(id);
+    const input = fallback && { code: fallback.code, key: "", ctrlKey: fallback.ctrl === true, altKey: fallback.alt === true, shiftKey: fallback.shift === true, metaKey: false };
+    const name = fallback && input ? takenBy(id, input, bindingLabel(fallback)) : null;
+    if (name !== null) return setShortcutError(t("settings.shortcutTaken", { name }));
+    setShortcutError(null);
+    saveShortcut(id, undefined);
   };
   const perFolder = memory.mode === "folder";
   const exceptions = Object.entries(memory.exceptions);
@@ -240,43 +286,104 @@ export function SettingsDialog({
           </div>
         </section>
 
-        <section aria-labelledby="fw-settings-hotkey" className="flex flex-col gap-1.5 border-t border-line pt-3">
-          <h3 id="fw-settings-hotkey" className="font-medium">
-            {t("settings.hotkey")}
+        <section aria-labelledby="fw-settings-shortcuts" className="flex flex-col gap-1.5 border-t border-line pt-3">
+          <h3 id="fw-settings-shortcuts" className="font-medium">
+            {t("settings.shortcuts")}
           </h3>
-          <p className="text-[12px] text-secondary">{t("settings.hotkeyHint")}</p>
-          <p className="text-[12px]">{hotkey?.label ?? t("settings.notSet")}</p>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              aria-pressed={recording}
-              onClick={() => {
-                setHotkeyError(null);
-                setRecording(!recording);
-              }}
-              onKeyDown={recordHotkey}
-              onBlur={() => setRecording(false)}
-              className="fw-button"
-            >
-              {recording ? t("settings.hotkeyRecording") : t("settings.hotkeyRecord")}
-            </button>
-            <button
-              type="button"
-              disabled={hotkey === null}
-              aria-label={t("settings.hotkeyClear")}
-              onClick={() => void applyHotkey(null)}
-              className="fw-button"
-            >
-              {t("settings.clear")}
-            </button>
-          </div>
-          <p role="status" className="min-h-[1lh] text-[12px] text-secondary">
-            {hotkeyError === "modifier"
-              ? t("settings.hotkeyNeedsModifier")
-              : hotkeyError === "taken" || (hotkey !== null && !windowHotkeyActive())
-                ? t("settings.hotkeyTaken")
-                : ""}
+          <h4 className="text-[12px] font-medium text-secondary">{t("settings.shortcutsEditable")}</h4>
+          {/* Pleat: řádek = název, zkratka, tlačítka; čáry mezi řádky jako u výjimek. */}
+          <ul className="flex flex-col divide-y divide-line">
+            <li className="flex flex-col gap-1 pb-2">
+              <div className="flex items-center gap-2">
+                <span id="fw-shortcut-hotkey" className="min-w-0 flex-1">
+                  {t("settings.hotkey")}
+                </span>
+                <span className="text-[12px] text-secondary">{hotkey?.label ?? t("settings.notSet")}</span>
+                <button
+                  type="button"
+                  aria-pressed={recording}
+                  aria-describedby="fw-shortcut-hotkey"
+                  onClick={() => {
+                    setHotkeyError(null);
+                    setShortcutError(null);
+                    setRecording(!recording);
+                  }}
+                  onKeyDown={recordHotkey}
+                  onBlur={() => setRecording(false)}
+                  className="fw-button"
+                >
+                  {recording ? t("settings.hotkeyRecording") : t("settings.hotkeyRecord")}
+                </button>
+                <button
+                  type="button"
+                  disabled={hotkey === null}
+                  aria-label={t("settings.hotkeyClear")}
+                  onClick={() => void applyHotkey(null)}
+                  className="fw-button"
+                >
+                  {t("settings.clear")}
+                </button>
+              </div>
+              <p className="text-[12px] text-secondary">{t("settings.hotkeyHint")}</p>
+            </li>
+            {rows
+              .filter((row) => row.editable)
+              .map((row) => (
+                <li key={row.id} className="flex items-center gap-2 py-2">
+                  <span id={`fw-shortcut-${row.id}`} className="min-w-0 flex-1">
+                    {t(row.title)}
+                  </span>
+                  <span className="text-[12px] text-secondary">{row.shortcut}</span>
+                  <button
+                    type="button"
+                    aria-pressed={recordingId === row.id}
+                    aria-describedby={`fw-shortcut-${row.id}`}
+                    onClick={() => {
+                      setShortcutError(null);
+                      setHotkeyError(null);
+                      setRecordingId(recordingId === row.id ? null : row.id);
+                    }}
+                    onKeyDown={recordShortcut}
+                    onBlur={() => setRecordingId(null)}
+                    className="fw-button"
+                  >
+                    {recordingId === row.id ? t("settings.hotkeyRecording") : t("settings.hotkeyRecord")}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!row.overridden}
+                    aria-describedby={`fw-shortcut-${row.id}`}
+                    onClick={() => resetShortcut(row.id)}
+                    className="fw-button"
+                  >
+                    {t("settings.shortcutReset")}
+                  </button>
+                </li>
+              ))}
+          </ul>
+          <p role="status" data-shortcut-status className="min-h-[1lh] text-[12px] text-secondary">
+            {shortcutError ??
+              (hotkeyError === "modifier"
+                ? t("settings.hotkeyNeedsModifier")
+                : hotkeyError === "taken" || (hotkey !== null && !windowHotkeyActive())
+                  ? t("settings.hotkeyTaken")
+                  : "")}
           </p>
+          <h4 className="text-[12px] font-medium text-secondary">{t("settings.shortcutsFixed")}</h4>
+          <ul data-shortcuts-fixed className="flex flex-col text-[12px]">
+            {rows
+              .filter((row) => !row.editable)
+              .map((row) => (
+                <li key={row.id} className="flex items-center gap-2 py-0.5">
+                  <span className="min-w-0 flex-1">{t(row.title)}</span>
+                  <span className="text-secondary">{row.shortcut}</span>
+                </li>
+              ))}
+            <li className="flex items-center gap-2 py-0.5">
+              <span className="min-w-0 flex-1">{t("settings.shortcutTabs")}</span>
+              <span className="text-secondary">{t("settings.shortcutTabsKeys")}</span>
+            </li>
+          </ul>
         </section>
       </div>
     </Dialog>

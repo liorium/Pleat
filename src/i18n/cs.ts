@@ -113,6 +113,15 @@ export const cs = {
   "settings.hotkeyClear": "Zrušit zkratku pro schování okna",
   "settings.hotkeyNeedsModifier": "Zkratka musí obsahovat Ctrl, Alt nebo Win.",
   "settings.hotkeyTaken": "Tuto zkratku nejde zaregistrovat. Nejspíš ji používá jiný program.",
+  "settings.shortcuts": "Klávesové zkratky",
+  "settings.shortcutsEditable": "Zkratky, které jde změnit",
+  "settings.shortcutsFixed": "Pevné zkratky (nejde je změnit)",
+  "settings.shortcutReset": "Výchozí",
+  "settings.shortcutTaken": "Zkratku už používá: {name}",
+  "settings.shortcutReserved": "Tuto zkratku používá přepínání záložek nebo Windows.",
+  "settings.shortcutNeedsModifier": "Zkratka musí obsahovat Ctrl nebo Alt (funkční klávesy F1–F12 mohou být samy).",
+  "settings.shortcutTabs": "Přejít na záložku 1–9",
+  "settings.shortcutTabsKeys": "Ctrl+1–9",
 
   "motion.system": "Podle systému",
 
