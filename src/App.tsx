@@ -30,7 +30,7 @@ import { FolderIcon, folderDisplayName, sidebarIcon, sidebarIconColor } from "./
 import { TitleBar } from "./components/TitleBar";
 import { Toolbar } from "./components/Toolbar";
 import { CommandPalette, type PaletteAction, type PaletteFolder } from "./components/CommandPalette";
-import { buildCommands, commandForKey, shortcutOf, type Commands } from "./commands";
+import { buildCommands, commandForKey, readShortcutOverrides, shortcutOf, type Commands } from "./commands";
 import { TooltipLayer } from "./components/Tooltip";
 import { Skeleton, ViewTransition } from "./components/ViewTransition";
 import {
@@ -287,7 +287,10 @@ export default function App() {
     terminal,
     windowTransparency,
     transparencyStrength,
+    shortcuts: rawShortcuts,
   } = useStorage();
+  // Pleat: zkratky změněné v Nastavení — jen měnitelné příkazy, neplatné hodnoty = výchozí.
+  const shortcutOverrides = useMemo(() => readShortcutOverrides(rawShortcuts), [rawShortcuts]);
   // Překreslení po přepnutí jazyka; texty se berou z `t`, které čte aktuální locale.
   const locale = useLocale();
   useEffect(() => applyMotion(motion), [motion]);
@@ -2415,7 +2418,7 @@ export default function App() {
             {
               type: "item",
               label: t("sort.foldersFirst"),
-              shortcut: shortcutOf("toggleFoldersFirst"),
+              shortcut: shortcutOf("toggleFoldersFirst", shortcutOverrides),
               checked: foldersFirst,
               onSelect: toggleFoldersFirst,
             },
@@ -2667,6 +2670,7 @@ export default function App() {
     sortKey,
     sortDirection,
     foldersFirst,
+    shortcutOverrides,
     showHidden,
     toggleHidden,
     open,
@@ -2726,12 +2730,12 @@ export default function App() {
       {
         type: "item",
         label: t("sort.foldersFirst"),
-        shortcut: shortcutOf("toggleFoldersFirst"),
+        shortcut: shortcutOf("toggleFoldersFirst", shortcutOverrides),
         checked: foldersFirst,
         onSelect: toggleFoldersFirst,
       },
     ],
-    [sortKey, sortDirection, foldersFirst, locale],
+    [sortKey, sortDirection, foldersFirst, shortcutOverrides, locale],
   );
 
   /** Zpět / Znovu na začátku menu Více — s názvem operace, jako ve Finderu. */
@@ -2899,12 +2903,16 @@ export default function App() {
       deletePermanently: { run: deleteTargetsPermanently, enabled: targetEntries.length > 0 },
       openTrash: { run: openTrash },
       emptyTrash: { run: confirmEmptyTrash, enabled: trashState === null || trashState.count > 0 },
+      // Pleat: výběr (všechny cesty po řádcích, jako v kontextovém menu), bez výběru aktuální složka;
+      // ve výsledcích hledání / tag view položka vybraná tam (jako Kopírovat).
       copyPath: {
         run: () => {
-          const path = activeEntry?.path ?? currentDir;
-          if (path !== null) copyText(path, "op.copyPath");
+          const paths = overlayMode
+            ? overlaySelected ? [overlaySelected.path] : []
+            : targetEntries.length > 0 ? targetEntries.map((entry) => entry.path) : currentDir !== null ? [currentDir] : [];
+          if (paths.length > 0) copyText(paths.join("\r\n"), paths.length > 1 ? "op.copyPaths" : "op.copyPath");
         },
-        enabled: activeEntry !== null || currentDir !== null,
+        enabled: overlayMode ? overlaySelected !== null : targetEntries.length > 0 || currentDir !== null,
       },
       openTerminal: {
         run: () => {
@@ -2917,6 +2925,8 @@ export default function App() {
       about: { run: () => setAboutOpen(true) },
     },
     t,
+    undefined,
+    shortcutOverrides,
   );
   commandsRef.current = commands;
 

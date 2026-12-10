@@ -39,6 +39,12 @@ function keyOf(code: string): { vk: number; name: string } | null {
   return Object.prototype.hasOwnProperty.call(OTHER_KEYS, code) ? OTHER_KEYS[code] : null;
 }
 
+/** Název fyzické klávesy pro popisek („C", „`", „F7"); null = klávesa, která zkratkou být nemůže.
+ *  Sdílí ho i zkratky příkazů (lib/shortcuts.ts). */
+export function keyName(code: string): string | null {
+  return keyOf(code)?.name ?? null;
+}
+
 /**
  * Stisk → zkratka. "modifier" = chybí Ctrl / Alt / Win (zkratka by ve všech
  * programech spolkla běžné psaní), null = klávesa, která zkratkou být nemůže.

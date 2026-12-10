@@ -49,6 +49,8 @@ const KEY_SORT_MEMORY = "sortMemory";
 // (surová hodnota — tvar zná lib/windowHotkey.ts).
 const KEY_START_FOLDER = "startFolder";
 const KEY_WINDOW_HOTKEY = "windowHotkey";
+// Pleat: zkratky změněné v Nastavení (surová hodnota — tvar zná lib/shortcuts.ts).
+const KEY_SHORTCUTS = "shortcuts";
 
 /** Animace: podle systému (omezit animace ve Windows), vždy, nebo nikdy. */
 export type MotionPreference = "system" | "on" | "off";
@@ -123,6 +125,7 @@ export type Snapshot = {
   sortMemory: unknown;
   startFolder: string | null;
   windowHotkey: unknown;
+  shortcuts: unknown;
 };
 
 const EMPTY: Snapshot = {
@@ -148,6 +151,7 @@ const EMPTY: Snapshot = {
   sortMemory: null,
   startFolder: null,
   windowHotkey: null,
+  shortcuts: null,
 };
 
 export const SPLIT_RATIO_MIN = 0.25;
@@ -362,6 +366,7 @@ export function init(): Promise<void> {
       sortMemory,
       startFolder,
       windowHotkey,
+      shortcuts,
     ] = await Promise.all([
       store.get<unknown>(KEY_FAVORITES),
       store.get<unknown>(KEY_RECENTS),
@@ -383,6 +388,7 @@ export function init(): Promise<void> {
       store.get<unknown>(KEY_SORT_MEMORY),
       store.get<unknown>(KEY_START_FOLDER),
       store.get<unknown>(KEY_WINDOW_HOTKEY),
+      store.get<unknown>(KEY_SHORTCUTS),
     ]);
 
     commit({
@@ -408,6 +414,7 @@ export function init(): Promise<void> {
       sortMemory: sortMemory ?? null,
       startFolder: typeof startFolder === "string" && startFolder !== "" ? startFolder : null,
       windowHotkey: windowHotkey ?? null,
+      shortcuts: shortcuts ?? null,
     });
     // Zrcadlo pro první render drží krok se souborem (i po smazání dat WebView2).
     writeThemeMirror(cache.theme);
@@ -534,6 +541,12 @@ export async function setStartFolder(value: string | null): Promise<void> {
 export async function setWindowHotkey(value: unknown): Promise<void> {
   commit({ windowHotkey: value });
   await persist(KEY_WINDOW_HOTKEY, value);
+}
+
+/** Pleat: zkratky příkazů změněné v Nastavení (tvar viz lib/shortcuts.ts); jen změněné, zbytek výchozí. */
+export async function setShortcuts(value: unknown): Promise<void> {
+  commit({ shortcuts: value });
+  await persist(KEY_SHORTCUTS, value);
 }
 
 /* ---------------------------- paleta příkazů --------------------------------- */

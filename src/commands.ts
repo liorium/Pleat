@@ -1,4 +1,6 @@
 import type { MessageKey } from "./i18n";
+// Pleat: měnitelné zkratky (popisek, shoda se stiskem).
+import { bindingLabel, matchesBinding, sanitizeShortcuts, type Binding } from "./lib/shortcuts";
 
 /**
  * Registr příkazů aplikace — jediný zdroj pravdy pro klávesové zkratky,
@@ -112,6 +114,8 @@ type CommandDefinition = {
   scope?: CommandScope;
   /** false = jen v menu / klávesou, v paletě ne (Ctrl+Tab apod.). */
   palette?: boolean;
+  /** Pleat: zkratku jde změnit v Nastavení (jen příkazy Pleat; první položka keys = výchozí, podle code). */
+  editable?: true;
 };
 
 /** Pořadí určuje i prioritu kláves: první povolený příkaz s danou klávesou vyhrává. */
@@ -147,12 +151,12 @@ const DEFINITIONS: Record<CommandId, CommandDefinition> = {
   viewColumns: { title: "toolbar.viewAsColumns" },
   // Pleat: jako klik na záhlaví sloupce (stejný sloupec znovu = opačný směr); čísla v pořadí sloupců seznamu.
   // Podle fyzické klávesy — na české klávesnici jsou na číslicích háčky.
-  sortByName: { title: "command.sortByName", shortcut: "Alt+1", keys: [{ code: "Digit1", alt: true }] },
-  sortByModified: { title: "command.sortByModified", shortcut: "Alt+2", keys: [{ code: "Digit2", alt: true }] },
-  sortBySize: { title: "command.sortBySize", shortcut: "Alt+3", keys: [{ code: "Digit3", alt: true }] },
-  sortByKind: { title: "command.sortByKind", shortcut: "Alt+4", keys: [{ code: "Digit4", alt: true }] },
+  sortByName: { title: "command.sortByName", shortcut: "Alt+1", keys: [{ code: "Digit1", alt: true }], editable: true },
+  sortByModified: { title: "command.sortByModified", shortcut: "Alt+2", keys: [{ code: "Digit2", alt: true }], editable: true },
+  sortBySize: { title: "command.sortBySize", shortcut: "Alt+3", keys: [{ code: "Digit3", alt: true }], editable: true },
+  sortByKind: { title: "command.sortByKind", shortcut: "Alt+4", keys: [{ code: "Digit4", alt: true }], editable: true },
   // Pleat: složky první / promíchané se soubory — klávesa vlevo od 1.
-  toggleFoldersFirst: { title: "command.foldersFirst", shortcut: "Alt+`", keys: [{ code: "Backquote", alt: true }] },
+  toggleFoldersFirst: { title: "command.foldersFirst", shortcut: "Alt+`", keys: [{ code: "Backquote", alt: true }], editable: true },
   toggleHidden: {
     title: "toolbar.showHidden",
     shortcut: "Ctrl+Shift+.",
@@ -225,22 +229,69 @@ const DEFINITIONS: Record<CommandId, CommandDefinition> = {
   rename: { title: "menu.rename", shortcut: "F2", keys: [{ key: "F2" }] },
   delete: { title: "menu.delete", shortcut: "Delete", keys: [{ key: "Delete" }] },
   deletePermanently: { title: "menu.deletePermanently", shortcut: "Shift+Delete", keys: [{ key: "Delete", shift: true }] },
-  copyPath: { title: "menu.copyPath", scope: "overlay" },
+  // Pleat: Ctrl+Shift+C — výběr (všechny cesty po řádcích), bez výběru aktuální složka.
+  copyPath: {
+    title: "menu.copyPath",
+    shortcut: "Ctrl+Shift+C",
+    keys: [{ code: "KeyC", ctrl: true, shift: true }],
+    scope: "overlay",
+    editable: true,
+  },
   openTrash: { title: "menu.openTrash", scope: "global" },
   emptyTrash: { title: "menu.emptyTrash", scope: "global" },
   openTerminal: { title: "menu.openInTerminal", scope: "overlay" },
   // Ve Store buildu se nenabízí (ani v menu Více, viz Toolbar).
   checkUpdates: { title: "toolbar.checkUpdates", palette: !__STORE__ },
   // Pleat: okno Nastavení. Podle fyzické klávesy — čárka je na české klávesnici jinde.
-  settings: { title: "settings.title", shortcut: "Ctrl+,", keys: [{ code: "Comma", ctrl: true }], scope: "global" },
+  settings: { title: "settings.title", shortcut: "Ctrl+,", keys: [{ code: "Comma", ctrl: true }], scope: "global", editable: true },
   about: { title: "toolbar.about" },
 };
 
 export const COMMAND_IDS = Object.keys(DEFINITIONS) as CommandId[];
 
-/** Pleat: zkratka příkazu pro menu, která se skládají mimo registr. */
-export function shortcutOf(id: CommandId): string | undefined {
-  return DEFINITIONS[id].shortcut;
+/** Pleat: změněné zkratky ze settings.json (jen příkazy s `editable`). */
+export type ShortcutOverrides = Partial<Record<CommandId, Binding>>;
+
+/** Pleat: příkazy, jejichž zkratku jde změnit v Nastavení. */
+export const EDITABLE_COMMANDS = COMMAND_IDS.filter((id) => DEFINITIONS[id].editable);
+
+/** Pleat: hodnota `shortcuts` ze settings.json → platné změny (neplatné = výchozí zkratka). */
+export function readShortcutOverrides(raw: unknown): ShortcutOverrides {
+  return sanitizeShortcuts(raw, EDITABLE_COMMANDS) as ShortcutOverrides;
+}
+
+/** Pleat: zkratka příkazu pro menu, která se skládají mimo registr (se změnou z Nastavení). */
+export function shortcutOf(id: CommandId, overrides: ShortcutOverrides): string | undefined {
+  const override = overrides[id];
+  return override ? bindingLabel(override) : DEFINITIONS[id].shortcut;
+}
+
+/** Pleat: řádek seznamu zkratek v Nastavení; název z registru (bez přepisu z App jako „Zpět: Přejmenovat"). */
+export type ShortcutRow = {
+  id: CommandId;
+  title: MessageKey;
+  shortcut: string;
+  keys: KeyBinding[];
+  editable: boolean;
+  overridden: boolean;
+};
+
+/** Pleat: příkazy se zkratkou v pořadí registru — pro seznam v Nastavení a hlídání shod. */
+export function shortcutRows(overrides: ShortcutOverrides): ShortcutRow[] {
+  return COMMAND_IDS.flatMap((id) => {
+    const definition = DEFINITIONS[id];
+    const override = definition.editable ? overrides[id] : undefined;
+    const shortcut = override ? bindingLabel(override) : definition.shortcut;
+    if (shortcut === undefined) return [];
+    const keys = override ? [override] : (definition.keys ?? []);
+    return [{ id, title: definition.title, shortcut, keys, editable: definition.editable === true, overridden: override !== undefined }];
+  });
+}
+
+/** Pleat: výchozí zkratka měnitelného příkazu. */
+export function defaultBindingOf(id: CommandId): Binding | undefined {
+  const first = DEFINITIONS[id].keys?.[0];
+  return first?.code === undefined ? undefined : { ...first, code: first.code };
 }
 
 /** Co dodává App: akce a stav. `title` přebíjí název (Zpět: Přejmenovat „x"). */
@@ -271,16 +322,19 @@ export function buildCommands(
   translate: (key: MessageKey) => string,
   /** Každé spuštění (klávesou, z menu, z palety) — počítadlo pro paletu. */
   onRun?: (id: CommandId) => void,
+  /** Pleat: zkratky změněné v Nastavení. */
+  overrides: ShortcutOverrides = {},
 ): Commands {
   const result = {} as Commands;
   for (const id of COMMAND_IDS) {
     const definition = DEFINITIONS[id];
     const handler = handlers[id];
+    const override = definition.editable ? overrides[id] : undefined;
     result[id] = {
       id,
       title: handler.title ?? translate(definition.title),
-      shortcut: definition.shortcut,
-      keys: definition.keys ?? [],
+      shortcut: override ? bindingLabel(override) : definition.shortcut,
+      keys: override ? [override] : (definition.keys ?? []),
       scope: definition.scope ?? "folder",
       palette: definition.palette ?? true,
       enabled: handler.enabled ?? true,
@@ -294,14 +348,7 @@ export function buildCommands(
   return result;
 }
 
-function matchesBinding(binding: KeyBinding, event: KeyboardEvent): boolean {
-  const ctrl = event.ctrlKey || event.metaKey;
-  if (Boolean(binding.ctrl) !== ctrl) return false;
-  if (Boolean(binding.shift) !== event.shiftKey) return false;
-  if (Boolean(binding.alt) !== event.altKey) return false;
-  if (binding.code !== undefined) return event.code === binding.code;
-  return binding.key !== undefined && event.key.toLowerCase() === binding.key.toLowerCase();
-}
+// Pleat: matchesBinding je v lib/shortcuts.ts — stejné pravidlo hlídá i shody při změně zkratky v Nastavení.
 
 /**
  * Příkaz pro stisk klávesy. Zakázaný příkaz se přeskočí a hledá se dál —
